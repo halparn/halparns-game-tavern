@@ -1,0 +1,15 @@
+/private/
+/HANDOFF.md
+/alti-cevap/
+/practice-link.js
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+.DS_Store
+node_modules/
+.vercel/
+.openai/
+dist/

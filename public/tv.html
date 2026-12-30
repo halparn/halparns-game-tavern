@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Altı Cevap • Yarışma ekranı</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --u: min(1vw, 1.79vh);
+        --honey: #ffdb7c;
+        --ink: #0b1032;
+        --cream: #fff6dd;
+        --metal: linear-gradient(
+          165deg,
+          #fff6c0,
+          #d08229 28%,
+          #ffec95 51%,
+          #a85a15 86%,
+          #ffe9a3
+        );
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+            ellipse at 50% 120%,
+            #393187 0,
+            transparent 58%
+          ),
+          radial-gradient(ellipse at 50% 12%, #273785, #101840 60%, #05091e);
+        color: var(--cream);
+        font: 700 calc(1.4 * var(--u)) / 1.2 "Avenir Next", Trebuchet MS, Arial,
+          sans-serif;
+        overflow: hidden;
+        text-align: center;
+      }
+      .scenery,
+      .scenery:before,
+      .scenery:after {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .scenery {
+        background: repeating-radial-gradient(
+          ellipse 90% 115% at 50% 120%,
+          transparent 0 6%,
+          #a79aff12 6.1% 6.25%,
+          transparent 6.35% 7%
+        );
+      }
+      .scenery:before {
+        content: "";
+        background: conic-gradient(
+            from 136deg at 7% -6%,
+            transparent,
+            #a7caff24 12deg,
+            transparent 25deg
+          ),
+          conic-gradient(
+            from 199deg at 93% -6%,
+            transparent,
+            #a7caff24 13deg,
+            transparent 25deg
+          );
+        filter: blur(6px);
+      }
+      .scenery:after {
+        content: "";
+        background: radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/25px
+          25px;
+        opacity: 0.35;
+        mask-image: linear-gradient(90deg, #000, transparent 25% 75%, #000);
+      }
+      main {
+        position: relative;
+        width: calc(92 * var(--u));
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .heavy,
+      h1,
+      h2 {
+        font-family: "Arial Black", "Avenir Next", Arial, sans-serif;
+        font-weight: 1000;
+      }
+      h1 {
+        letter-spacing: -0.05em;
+        font-style: italic;
+        font-size: 3.4em;
+        line-height: 1.2;
+        color: #ffe59a;
+        filter: drop-shadow(0 0.065em #994917) drop-shadow(0 0.12em #0b0f31);
+        background: linear-gradient(#ffffee 20%, #ffe6a3 60%, #ffba49);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .ornament {
+        color: var(--honey);
+        display: flex;
+        gap: 0.75em;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.18em;
+        font-size: 0.8em;
+        font-weight: 800;
+      }
+      .ornament:before,
+      .ornament:after {
+        content: "";
+        height: 2px;
+        width: 6em;
+        background: linear-gradient(90deg, transparent, var(--honey));
+      }
+      .ornament:after {
+        transform: rotate(180deg);
+      }
+      .red {
+        --color: #ff5262;
+        --deep: #a80e37;
+        --bright: #ffa5a2;
+      }
+      .blue {
+        --color: #429cff;
+        --deep: #143cb9;
+        --bright: #8edaff;
+      }
+      .marquee {
+        position: relative;
+        border-radius: 1.8em;
+        background: var(--metal);
+        padding: 3px;
+        box-shadow: 0 5px #7b451c, 0 0.8em 2em #02041c80;
+      }
+      .trim {
+        position: relative;
+        padding: 1em;
+        overflow: hidden;
+        border-radius: inherit;
+        background: #110f30;
+      }
+      .trim:before,
+      .trim:after,
+      .lights:before,
+      .lights:after {
+        content: "";
+        position: absolute;
+        inset: 0.1em 1.3em auto;
+        height: 0.8em;
+        background: radial-gradient(
+            circle,
+            #fffdda 14%,
+            #ffc854 22%,
+            #ff8c1a38 37%,
+            transparent 54%
+          )
+          center/1.6em 0.8em repeat-x;
+        filter: drop-shadow(0 0 0.23em #ffac29);
+      }
+      .trim:after {
+        top: auto;
+        bottom: 0.1em;
+      }
+      .lights:before,
+      .lights:after {
+        inset: 1.3em auto 1.3em 0.1em;
+        width: 0.8em;
+        height: auto;
+        background-size: 0.8em 1.6em;
+        background-repeat: repeat-y;
+      }
+      .lights:after {
+        left: auto;
+        right: 0.1em;
+      }
+      .lobby {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr 1fr;
+        gap: 2em;
+        align-items: center;
+        margin: 2em 0 1.7em;
+      }
+      .qr {
+        padding: 0.8em;
+        background: #fff;
+        border-radius: 0.85em;
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        image-rendering: pixelated;
+      }
+      .roster {
+        min-width: 0;
+        border-radius: 1.3em;
+        overflow: hidden;
+        border: 2px solid var(--color);
+        background: #080f31c9;
+        box-shadow: 0 0.7em 1.3em #04092085;
+      }
+      .band {
+        background: linear-gradient(165deg, var(--color), var(--deep));
+        color: white;
+        text-shadow: 0 2px 3px #0809327a;
+        box-shadow: inset 0 2px 1px var(--bright);
+      }
+      .roster h2 {
+        padding: 0.65em;
+        font-size: 1.38em;
+        letter-spacing: 0.06em;
+      }
+      .person {
+        display: flex;
+        align-items: center;
+        gap: 0.65em;
+        text-align: left;
+        margin: 0 0.9em;
+        line-height: 2.5;
+        font-size: 1.17em;
+        min-width: 0;
+      }
+      .person + .person {
+        border-top: 1px solid #ffffff20;
+      }
+      .person span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .person i {
+        width: 0.55em;
+        height: 0.55em;
+        flex: none;
+        border-radius: 100%;
+        background: var(--color);
+        box-shadow: 0 0 0.6em var(--color);
+      }
+      .vacant {
+        color: #959dc6;
+        font-weight: 500;
+      }
+      .vacant i {
+        background: none;
+        border: 1px solid;
+        box-shadow: none;
+      }
+      .hint {
+        font-size: 1.35em;
+      }
+      .sub {
+        margin-top: 0.6em;
+        color: #cbd2fb;
+        font-size: 0.95em;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .gold {
+        color: var(--honey);
+      }
+      .scores {
+        display: grid;
+        grid-template-columns: 1fr 0.87fr 1fr;
+        gap: 1em;
+        align-items: center;
+      }
+      .scores h1 {
+        font-size: 2.6em;
+      }
+      .scores .ornament {
+        margin-top: 0.85em;
+      }
+      .panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 1.2em;
+        border: 2px solid var(--bright);
+        padding: 0.65em 1.45em;
+        box-shadow: inset 0 0.15em #ffffff35, 0 0.35em #070923,
+          0 0.45em 0.9em #0007;
+      }
+      .panel.blue {
+        flex-direction: row-reverse;
+      }
+      .panel.active {
+        border-color: #fff2b7;
+        box-shadow: 0 0 0 0.19em #f8bf45, 0 0 1.7em var(--color);
+      }
+      .score {
+        font-size: 3.7em;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        font-variant-numeric: tabular-nums;
+      }
+      .team {
+        font-size: 1.23em;
+        letter-spacing: 0.04em;
+      }
+      .strikes {
+        display: flex;
+        gap: 0.32em;
+        justify-content: center;
+        margin-top: 0.24em;
+      }
+      .strikes b {
+        font: bold 1.3em/1.02 Arial, sans-serif;
+        display: block;
+        width: 1.1em;
+        border-radius: 0.2em;
+        background: #02012055;
+        color: #ffffff48;
+      }
+      .strikes .used {
+        color: #a00829;
+        background: white;
+        text-shadow: none;
+      }
+      .question {
+        font-size: 2.05em;
+        line-height: 1.2;
+        margin: 0.65em auto;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        max-width: 96%;
+      }
+      .board {
+        display: grid;
+        grid-auto-flow: column;
+        gap: 0.52em;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, 1fr);
+      }
+      .tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        height: 4.95em;
+        border-radius: 0.78em;
+        background: linear-gradient(
+          175deg,
+          #3a59c8,
+          #273b9c 52%,
+          #17246c 53%,
+          #243ca2
+        );
+        box-shadow: inset 0 0.17em 0.1em #9ac4ff6b, inset 0 -0.18em #090f42;
+        border: 1px solid #7096ff;
+      }
+      .rank {
+        font-size: 1.75em;
+        display: grid;
+        place-items: center;
+        width: 2.15em;
+        height: 1.75em;
+        background: #111745;
+        border: 2px solid #ffdc7b;
+        border-radius: 100%;
+        color: var(--honey);
+        box-shadow: 0 2px 5px #0007;
+      }
+      .revealed {
+        background: linear-gradient(178deg, #fffbed, #f8d793);
+        color: #151c4c;
+        box-shadow: inset 0 -0.2em #bd873f;
+        border: 1px solid #fffbf0;
+        justify-content: space-between;
+        padding: 0 1em;
+      }
+      .revealed.neutral {
+        background: #c5cce1;
+        box-shadow: inset 0 -0.2em #7d85a7;
+      }
+      .revealed .rank {
+        font-size: 1.3em;
+        width: 1.8em;
+        flex: none;
+        margin-right: .6em;
+      }
+      .answer {
+        flex: 1;
+        font-size: 1.55em;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+        text-align: left;
+      }
+      .points {
+        font-size: 1.95em;
+        border-radius: 50%;
+        background: var(--deep, #343e69);
+        color: white;
+        flex: none;
+        line-height: 1.72;
+        width: 1.72em;
+        margin-left: 0.4em;
+      }
+      .pop {
+        animation: flip .85s cubic-bezier(.17,.79,.26,1) both;
+      }
+      @keyframes flip {
+        from {
+          transform: perspective(20em) rotateX(-88deg);
+          opacity: .2;
+        }
+        55% {
+          transform: perspective(20em) rotateX(10deg);
+          box-shadow: 0 0 1em #ffdb7c;
+        }
+      }
+      .turn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8em;
+        margin-top: 1em;
+        font-size: 1.38em;
+        min-height: 2.3em;
+      }
+      .pill {
+        padding: 0.42em 1em;
+        border-radius: 2em;
+      }
+      .turn { position:relative; }
+      .comparison {
+        position:absolute;
+        inset:0;
+        display:grid;
+        align-content:center;
+        border-radius:.7em;
+        background:#111743;
+        color:var(--cream);
+        box-shadow:0 0 0 2px var(--bright);
+        animation:compare 5.5s both;
+        font-size:.9em;
+      }
+      .comparison strong { color:var(--bright); }
+      .comparison small { color:var(--honey); }
+      @keyframes compare {
+        0%,24%,100% {opacity:0}
+        28%,94% {opacity:1}
+      }
+      .timer {
+        background: #0a0d29;
+        border: 1px solid var(--honey);
+        border-radius: 0.4em;
+        padding: 0.35em 0.6em;
+        color: var(--honey);
+        font-variant-numeric: tabular-nums;
+      }
+      .low {
+        background: #be1232;
+        color: white;
+      }
+      #feedback {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        background: #03052591;
+        pointer-events: none;
+        z-index: 2;
+      }
+      #feedback.show {
+        display: grid;
+        animation: fade 1.45s both;
+      }
+      #feedback div {
+        font-size: 4em;
+        padding: 0.55em 1em;
+        border-radius: 0.5em;
+        max-width: 95%;
+        overflow-wrap: anywhere;
+      }
+      #feedback .miss {
+        font: 1000 18em/0.85 Arial;
+        color: #f23d4c;
+        text-shadow: 0 6px #8c071d, 0 0 0.15em #ee2131;
+        -webkit-text-stroke: 0.018em white;
+        padding: 0;
+      }
+      @keyframes fade {
+        0% {
+          opacity: 0;
+          transform: scale(0.67);
+        }
+        14%,
+        82% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      nav {
+        position: fixed;
+        display: flex;
+        right: 1em;
+        bottom: 0.8em;
+        gap: 0.45em;
+        opacity: 0.54;
+        z-index: 3;
+        font-size: 16px;
+      }
+      nav:hover,
+      nav:focus-within {
+        opacity: 1;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid #fff4;
+        border-radius: 50%;
+        background: #101538;
+        color: white;
+        padding: 8px;
+        display: grid;
+        place-items: center;
+      }
+      button:hover {
+        background: #424b8c;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #status {
+        position: fixed;
+        left: 50%;
+        bottom: 0.5em;
+        transform: translateX(-50%);
+        background: #8d1d39;
+        color: white;
+        font-size: 16px;
+        padding: 0.6em;
+        border-radius: 0.5em;
+      }
+      #status:empty {
+        display: none;
+      }
+      .result h2 {
+        font-size: 4.2em;
+        margin: 0.7em 0 0.37em;
+        line-height: 1.2;
+        color: var(--bright, var(--honey));
+      }
+      .result p {
+        font-size: 1.5em;
+        overflow-wrap: anywhere;
+      }
+      .result .scores {
+        margin-top: 3em;
+      }
+      .confetti {
+        position: fixed;
+        top: -4vh;
+        width: 0.58em;
+        height: 1.1em;
+        animation: fall 5s linear forwards;
+        pointer-events: none;
+      }
+      @keyframes fall {
+        to {
+          transform: translate(4vw, 110vh) rotate(560deg);
+        }
+      }
+      @media (max-aspect-ratio: 11/10) {
+        :root {
+          --u: min(1vw, 1.15vh);
+        }
+        body {
+          overflow: auto;
+          min-height: 100svh;
+          padding: 4em 0;
+        }
+        main {
+          font-size: 1.5em;
+        }
+        .lobby {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.2em;
+        }
+        .lobby .marquee {
+          grid-column: 1/-1;
+          grid-row: 1;
+          width: 18em;
+          justify-self: center;
+        }
+        .scores {
+          grid-template-columns: 1fr 1fr;
+        }
+        .scores header {
+          grid-row: 1;
+          grid-column: 1/-1;
+        }
+        .board {
+          grid-template-columns: 1fr;
+          grid-auto-flow: row;
+        }
+        .tile {
+          height: 4.2em;
+        }
+        .question {
+          font-size: 1.8em;
+        }
+        .turn {
+          flex-wrap: wrap;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pop {
+          animation: none;
+        }
+        .confetti {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scenery"></div>
+    <main id="stage">Odaya bağlanılıyor…</main>
+    <div id="feedback"></div>
+    <div id="status" role="alert"></div>
+    <nav>
+      <button id="sound" title="Sesi aç" aria-label="Sesi aç">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path id="soundIcon" d="m16 10 5 5m0-5-5 5" />
+        </svg>
+      </button>
+      <button id="full" title="Tam ekran" aria-label="Tam ekran">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+        </svg>
+      </button>
+    </nav>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const room = encodeURIComponent(
+        new URLSearchParams(location.search).get("room") || ""
+      );
+      const safe = (value) =>
+        String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c])
+        );
+      const teams = { red: "Kırmızı", blue: "Mavi" };
+      const upper = (t) => teams[t].toLocaleUpperCase("tr");
+      const frame = (html) =>
+        '<div class="marquee"><div class="trim"><div class="lights">' +
+        html +
+        "</div></div></div>";
+      const logo = "<h1>ALTI CEVAP</h1>";
+      function roster(s, t) {
+        const list = s.players.filter((p) => p.team === t);
+        const count = Math.max(list.length, Math.floor(s.capacity / 2));
+        return (
+          '<section class="roster ' +
+          t +
+          '"><h2 class="band">' +
+          upper(t) +
+          "</h2>" +
+          Array.from({ length: count }, (_, i) => {
+            const p = list[i];
+            return (
+              '<div class="person ' +
+              (p?.online ? "" : "vacant") +
+              '"><i></i><span>' +
+              (p
+                ? safe(p.name) + (p.online ? "" : " · çevrimdışı")
+                : "Bekleniyor…") +
+              "</span></div>"
+            );
+          }).join("") +
+          "</section>"
+        );
+      }
+      function lobby(s) {
+        const remote = s.practice && room==="5555" && new URLSearchParams(location.search).has("https");
+        const alternate = s.bonjourUrl && new URLSearchParams(location.search).has("bonjour");
+        const toggle = s.bonjourUrl
+          ? ' · <a style="color:var(--honey)" href="?room='+room+(alternate?'':'&amp;bonjour=1')+'">'+(alternate?'IP ile katıl':'Alternatif QR')+'</a>'
+          : '';
+        const online = s.players.filter(p => p.online).length;
+        const offline = s.players.length - online;
+        return (
+          '<div class="ornament">✦ &nbsp; YILBAŞI ÖZEL &nbsp; ✦</div>' +
+          logo +
+          '<div class="lobby">' +
+          roster(s, "red") +
+          frame(
+            remote ? '<img class="qr" alt="Prova HTTPS katılım kodu" src="http://127.0.0.1:31982/">' :
+            '<img class="qr" alt="Odaya katılma kodu" src="/qr?room=' +
+              room +
+              "&amp;network=" + encodeURIComponent(new URL(s.joinUrl).hostname) +
+              (alternate ? "&amp;bonjour=1" : "") +
+              '">'
+          ) +
+          roster(s, "blue") +
+          "</div>" +
+          '<p class="hint">' +
+          (s.players.length < s.capacity
+            ? (s.arrival ? "Katılım sayfasına istek geldi · " + safe(s.arrival) : "Katılmak için QR kodu okut")
+            : offline ? "Bağlantı bekleniyor" : "Oda doldu. Yarışma başlıyor!") +
+          ` &nbsp; <span class="gold">${s.players.length}/${s.capacity} kayıtlı · ${online} çevrimiçi</span>` +
+          (offline ? ` <span style="color:#ffaba5">· ${offline} çevrimdışı</span>` : "") +
+          "</p>" +
+          '<p class="sub">Oda <b class="gold">' +
+          safe(s.room) +
+          "</b> &nbsp; · &nbsp; " +
+          (remote ? "Geçici HTTPS · Mobil veriyle de katılabilirsin" : safe(alternate ? s.bonjourUrl : s.joinUrl) + toggle) +
+          "</p>"
+        );
+      }
+      function panel(s, t) {
+        const strikes = [1, 2]
+          .map(
+            (n) => '<b class="' + (s.errors[t] >= n ? "used" : "") + '">×</b>'
+          )
+          .join("");
+        return (
+          '<div class="panel band ' +
+          t +
+          (s.active === t && ["duel", "play"].includes(s.phase)
+            ? " active"
+            : "") +
+          '"><div><div class="team heavy">' +
+          upper(t) +
+          '</div><div class="strikes">' +
+          strikes +
+          '</div></div><div class="score heavy">' +
+          s.scores[t] +
+          "</div></div>"
+        );
+      }
+      const scores = (s) =>
+        '<div class="scores">' +
+        panel(s, "red") +
+        "<header>" +
+        logo +
+        '<div class="ornament">' +
+        "TUR " +
+        s.round + (s.phase === "duel" ? " · DÜELLO" : "") +
+        "</div></header>" +
+        panel(s, "blue") +
+        "</div>";
+      function game(s, prev) {
+        const tiles = s.answers
+          .map((a, i) => {
+            if (!a)
+              return (
+                '<div class="tile"><div class="rank heavy">' +
+                (i + 1) +
+                "</div></div>"
+              );
+            const pop = prev && prev.round === s.round && !prev.answers[i];
+            return (
+              '<div class="tile revealed ' +
+              (a.team || "neutral") +
+              (pop ? " pop" : "") +
+              `" style="animation-delay:${s.phase === "end" ? i*.11 : 0}s"><span class="rank heavy">${i+1}</span><span class="answer heavy"` +
+              (a.text.length > 19 ? ' style="font-size:1.24em"' : "") +
+              ">" +
+              safe(a.text) +
+              '</span><span class="points heavy">' +
+              a.points +
+              "</span></div>"
+            );
+          })
+          .join("");
+        let label = {
+          buzz: "Düello · Butona bas!",
+          duel: s.winner?.team === s.active && s.winner
+            ? safe(s.winner.name) + " ilk bastı!"
+            : "Düello · Karşılık hakkı",
+          play: "Cevap sırası",
+          review: "Tur tamamlandı · Sunucu onayı bekleniyor",
+          end: "Tur puanları"
+        }[s.phase];
+        const teamPill = (t, text) => `<span class="band pill ${t}">${text}</span>`;
+        let team = "";
+        if (s.active && ["duel", "play"].includes(s.phase))
+          team = teamPill(s.active, teams[s.active] + " takım");
+        if (s.phase === "end")
+          team = ["red","blue"].map(t => teamPill(t, teams[t] + " +" + s.roundScores[t])).join("");
+        let comparison = "";
+        if (prev?.phase === "duel" && s.phase === "play" && s.duelResult) {
+          const d = s.duelResult;
+          const rank = t => d[t] ? d[t] + ". sıra" : "—";
+          comparison = `<div class="comparison ${d.winner}">
+            <span>Kırmızı ${rank("red")} · Mavi ${rank("blue")} &nbsp; <strong>${teams[d.winner]} takım devam ediyor</strong></span>
+            <small>Düelloyu daha popüler cevap kazanır. Daha az popüler cevap daha çok puan getirir.</small>
+          </div>`;
+        }
+        const turn = `<div class="turn"><span class="gold">${label}</span>${team}<span id="timer"></span>${comparison}</div>`;
+        return (
+          scores(s) +
+          '<h2 class="question">' +
+          safe(s.question) +
+          "</h2>" +
+          frame('<div class="board">' + tiles + "</div>") +
+          turn
+        );
+      }
+      function result(s) {
+        const t =
+          s.scores.red === s.scores.blue
+            ? null
+            : s.scores.red > s.scores.blue
+            ? "red"
+            : "blue";
+        return (
+          '<div class="result ' +
+          (t || "") +
+          '"><div class="ornament">✦ &nbsp; FİNAL &nbsp; ✦</div><h2>' +
+          (t ? upper(t) + " KAZANDI!" : "BERABERE!") +
+          "</h2><p>" +
+          s.players
+            .filter((p) => !t || p.team === t)
+            .map((p) => safe(p.name))
+            .join(" &nbsp;·&nbsp; ") +
+          "</p>" +
+          scores(s) +
+          "</div>"
+        );
+      }
+      let audio = null,
+        enabled = false,
+        last = null;
+      function beep(hz, length = 0.14, type = "sine") {
+        if (!enabled) return;
+        const oscillator = audio.createOscillator(),
+          gain = audio.createGain(),
+          now = audio.currentTime;
+        oscillator.type = type;
+        oscillator.frequency.value = hz;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(now);
+        oscillator.stop(now + length);
+      }
+      el("sound").onclick = () => {
+        audio ??= new AudioContext();
+        audio.resume();
+        enabled = !enabled;
+        el("soundIcon").setAttribute(
+          "d",
+          enabled ? "M16 8q4 4 0 8M19 5q7 7 0 14" : "m16 10 5 5m0-5-5 5"
+        );
+        el("sound").title = enabled ? "Sesi kapat" : "Sesi aç";
+        el("sound").setAttribute("aria-label", el("sound").title);
+        beep(730);
+      };
+      el("full").onclick = () =>
+        document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen?.();
+      function flash(content) {
+        const box = el("feedback");
+        box.className = "";
+        box.innerHTML = content;
+        void box.offsetWidth;
+        box.className = "show";
+        box.onanimationend = () => (box.className = "");
+      }
+      function celebrate() {
+        for (let i = 0; i < 84; i++) {
+          const bit = document.createElement("i");
+          bit.className = "confetti";
+          bit.style.left = Math.random() * 95 + "vw";
+          bit.style.background = ["#ffcf66", "#fff", "#487eff", "#ff3550"][
+            i % 4
+          ];
+          bit.style.animationDelay = Math.random() * 2 + "s";
+          bit.onanimationend = () => bit.remove();
+          document.body.append(bit);
+          setTimeout(() => bit.remove(), 7500);
+        }
+      }
+      function render(s) {
+        const changed = !last || s.seq !== last.seq || s.phase !== last.phase;
+        if (changed || s.phase === "lobby") {
+          el("stage").innerHTML =
+            s.phase === "lobby"
+              ? lobby(s)
+              : s.phase === "finished"
+              ? result(s)
+              : game(s, last);
+        }
+        if (changed && last) {
+          el("feedback").className = "";
+          if (s.phase === "finished") {
+            celebrate();
+            beep(870, 0.6);
+          } else if (
+            s.round === last.round &&
+            ["red", "blue"].some((t) => s.errors[t] > last.errors[t])
+          ) {
+            flash('<div class="miss">×</div>');
+            beep(112, 0.6, "sawtooth");
+          } else if (s.effect === "buzz" && s.winner && last.phase === "buzz") {
+            flash(
+              '<div class="band ' +
+                s.winner.team +
+                ' heavy">' +
+                safe(s.winner.name) +
+                '<p style="font-size:.37em">İLK BASAN OYUNCU</p></div>'
+            );
+            beep(530, 0.35, "triangle");
+          } else if (s.effect === "correct" || s.effect === "end")
+            beep(1060, 0.43);
+          else if (s.effect === "round") beep(660, 0.38);
+        }
+        const timer = el("timer");
+        if (timer) {
+          timer.hidden = s.timer == null;
+          timer.className = "timer" + (s.timer <= 5 ? " low" : "");
+          timer.textContent =
+            s.timer === 0
+              ? "Süre doldu"
+              : "00:" + String(s.timer).padStart(2, "0");
+          if (s.timer != null && last && s.timer < last.timer && s.timer <= 5)
+            beep(s.timer ? 820 : 320, s.timer ? 0.12 : 0.55);
+        }
+        last = s;
+      }
+      if (!room)
+        el("stage").textContent = "Yarışma ekranını sunucu panelinden açın.";
+      else {
+        const stream = new EventSource("/events?room=" + room);
+        stream.onmessage = (e) => {
+          el("status").textContent = "";
+          render(JSON.parse(e.data));
+        };
+        stream.onerror = () =>
+          (el("status").textContent =
+            "Odaya bağlanılamadı. Bağlantıyı ve oda kodunu kontrol edin.");
+      }
+    </script>
+  </body>
+</html>

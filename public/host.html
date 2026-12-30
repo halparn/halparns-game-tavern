@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Altı Cevap • Sunucu</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #fff6e3;
+        background: radial-gradient(ellipse at 55% 0%, #26306b, transparent 68%),
+          #090e26;
+        min-height: 100vh;
+        font: 600 16px "Avenir Next", system-ui, sans-serif;
+      }
+      main {
+        width: min(1140px, 94vw);
+        margin: auto;
+        padding: 16px 0;
+      }
+      header,
+      .line,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        padding-bottom: 14px;
+        border-bottom: 1px solid #ffffff24;
+      }
+      strong {
+        font: italic 30px Impact, "Arial Black", sans-serif;
+        color: #ffdb80;
+        text-shadow: 0 3px #854116;
+      }
+      small,
+      label {
+        font-size: 13px;
+        color: #b6c0ea;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      p {
+        color: #bcc6e8;
+        line-height: 1.55;
+        font-size: 15px;
+      }
+      section,
+      aside {
+        padding: 20px;
+        border-radius: 22px;
+        background: #141d43eb;
+        border: 1px solid #ffffff1f;
+        box-shadow: 0 16px 50px #0408203d;
+      }
+      button,
+      input,
+      a {
+        border-radius: 12px;
+        padding: 13px 17px;
+        font: inherit;
+        color: inherit;
+        background: #263465;
+        border: 1px solid #ffffff1c;
+        min-width: 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 750;
+        text-decoration: none;
+        text-align: center;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(1.19);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      input {
+        width: 100%;
+        margin-top: 6px;
+        background: #090e28;
+      }
+      input:focus {
+        outline: 2px solid #ffdc82;
+      }
+      button.gold,
+      a.gold {
+        background: linear-gradient(#ffe6a1, #ffc15a);
+        color: #361e0b;
+        border-color: #ffe9a5;
+        box-shadow: 0 3px #a56526;
+      }
+      button.bad {
+        color: #ffafb9;
+        background: #592341;
+      }
+      button.link {
+        background: none;
+        border: 0;
+        color: #b6c0ea;
+        padding: 6px;
+      }
+      .stack {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      .grow {
+        flex: 1;
+      }
+      #setup {
+        max-width: 420px;
+        margin: 7vh auto;
+      }
+      #setup h1 {
+        text-align: center;
+        font-size: 31px;
+      }
+      #setup .gold {
+        font-size: 17px;
+      }
+      #desk {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 20px;
+      }
+      .team {
+        border-radius: 15px;
+        padding: 16px;
+        background: linear-gradient(110deg, #8d183d, #4b173a);
+        flex: 1;
+        outline: 2px solid transparent;
+      }
+      .team.blue {
+        background: linear-gradient(110deg, #1949b9, #152e75);
+      }
+      .team.live {
+        outline-color: #ffdc82;
+      }
+      .team b {
+        font-size: 32px;
+        font-variant-numeric: tabular-nums;
+      }
+      .team small {
+        color: #fff9e6;
+      }
+      #clock {
+        font-size: 27px;
+        font-variant-numeric: tabular-nums;
+        color: #ffdb80;
+      }
+      #message {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 24px;
+        color: white;
+        background: #9f2448;
+        border-radius: 14px;
+        z-index: 5;
+      }
+      .tag {
+        color: #ffdc82;
+        font-size: 13px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+      #answer input {
+        margin: 0;
+      }
+      #question {
+        font-size: clamp(23px, 2.3vw, 32px);
+        line-height: 1.25;
+      }
+      #names div {
+        padding: 6px 0;
+        overflow-wrap: anywhere;
+      }
+      #names button {
+        padding: 3px 9px;
+      }
+      #names span {
+        min-width: 0;
+      }
+      #names .red {
+        color: #ff9ca9;
+      }
+      #names .blue {
+        color: #90bbff;
+      }
+      #qr {
+        width: 145px;
+        border-radius: 12px;
+        justify-self: center;
+      }
+      #url {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        text-align: center;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #ffffff22;
+        width: 100%;
+        margin: 0;
+      }
+      #notice {
+        font-size: 18px;
+        color: #ffda86;
+      }
+      #status {
+        color: #8be6c4;
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      button[data-act="next"] {
+        font-size: 18px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #desk > *,
+      #desk .stack {
+        min-width: 0;
+      }
+      .team {
+        padding: 12px 18px;
+        font-size: 19px;
+        background: linear-gradient(120deg, #b12445, #60183b);
+      }
+      .team b {
+        font-size: 36px;
+        line-height: 1;
+      }
+      .team.live {
+        box-shadow: 0 0 24px #ffdb802b;
+      }
+      .scoreTotal {
+        text-align: right;
+        display: grid;
+      }
+      #answer {
+        align-items: stretch;
+      }
+      #answer input {
+        font-size: clamp(20px, 2vw, 28px);
+        padding: 16px 18px;
+        font-weight: 700;
+      }
+      #answer input:focus {
+        box-shadow: 0 0 24px #ffda8614;
+      }
+      #answer button,
+      .gold[data-act="reveal"] {
+        font-size: 17px;
+      }
+      kbd {
+        display: inline-block;
+        padding: 2px 6px;
+        background: #0002;
+        border: 1px solid currentColor;
+        border-radius: 5px;
+        font: 600 11px system-ui;
+        margin-left: 6px;
+        opacity: 0.78;
+      }
+      #timer {
+        padding-top: 12px;
+        border-top: 1px solid #ffffff1f;
+        justify-content: start;
+      }
+      #clock {
+        font-size: 22px;
+        line-height: 1;
+      }
+      #clock.low,
+      #offline {
+        color: #ffabb5;
+      }
+      #notice {
+        overflow-wrap: anywhere;
+      }
+      #offline {
+        font-size: 14px;
+      }
+      #controls:has(> button:not([hidden])) {
+        justify-content: start;
+      }
+      #controls:not(:has(> button:not([hidden]))) {
+        display: none;
+      }
+      #desk aside {
+        align-self: start;
+      }
+      #desk details {
+        border-top: 1px solid #ffffff18;
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: #c2ccf3;
+        font-size: 14px;
+      }
+      details[open] summary {
+        margin-bottom: 12px;
+      }
+      details p + p {
+        margin-top: 8px;
+      }
+      #explain {
+        font-size: 14px;
+      }
+      button[data-act="end"] {
+        justify-self: end;
+      }
+      #names:empty {
+        display: none;
+      }
+      @media (max-width: 1000px) {
+        kbd {
+          display: none;
+        }
+        #desk {
+          grid-template-columns: minmax(0, 1fr) 245px;
+        }
+      }
+      @media (max-width: 800px) {
+        #desk {
+          grid-template-columns: 1fr;
+        }
+        .line,
+        header {
+          flex-wrap: wrap;
+        }
+        #answer input {
+          flex-basis: 180px;
+        }
+        section,
+        aside {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>ALTI CEVAP</strong><small id="status">SUNUCU PANELİ</small>
+        <nav id="links" hidden>
+          <a id="tv" class="gold" target="_blank">TV ekranı ↗</a
+          ><button id="leave" class="link">Oda değiştir</button>
+        </nav>
+      </header>
+      <form id="setup" class="stack">
+        <section class="stack">
+          <h1>Oyun oluştur</h1>
+          <p>
+            Oyuncular TV’deki QR kodla katılacak. Sen de oynayacaksan kendini
+            sayıya dahil et.
+          </p>
+          <label
+            >Yönetici kodu<input
+              required
+              id="pin"
+              type="password"
+              inputmode="numeric"
+              placeholder="Terminaldeki 6 haneli kod"
+          /></label>
+          <label
+            >Oyuncu sayısı<input
+              id="capacity"
+              type="number"
+              value="6"
+              min="2"
+              max="10"
+              required
+          /></label>
+          <button class="gold">Oda oluştur</button>
+          <hr />
+          <label
+            >Mevcut odaya dön<input
+              id="room"
+              placeholder="4 haneli oda kodu"
+              inputmode="numeric"
+              maxlength="4"
+          /></label>
+          <button type="button" id="resume">Odayı aç</button>
+        </section>
+      </form>
+      <div id="desk" hidden>
+        <div class="stack">
+          <div class="line" id="scores"></div>
+          <section class="stack">
+            <div class="line">
+              <span class="tag" id="phase"></span><small id="progress"></small>
+            </div>
+            <h2 id="question"></h2>
+            <div id="notice" aria-live="polite"></div>
+            <div id="practice" class="stack" hidden>
+              <p id="guide"></p>
+              <button class="gold" id="solo">
+                Laptoptan oyuncu olarak katıl
+              </button>
+              <button
+                id="hit"
+                style="background: #df2548; font-size: 24px; padding: 22px"
+              >
+                BAS!
+              </button>
+            </div>
+            <p id="explain" hidden></p>
+            <form id="answer" class="line">
+              <input
+                class="grow"
+                id="value"
+                autocomplete="off"
+                aria-label="Söylenen cevap"
+                placeholder="Söylenen cevap…"
+                required
+                maxlength="120"
+              /><button class="gold">Kontrol et <kbd>Enter</kbd></button>
+            </form>
+            <nav id="controls">
+              <button class="bad" data-act="wrong">
+                ✕ Yanlış <kbd>Shift ↵</kbd>
+              </button>
+              <button data-act="undo">↶ Geri al <kbd>Ctrl Z</kbd></button>
+              <button data-act="reset">Butonları sıfırla</button>
+            </nav>
+            <div id="timer" class="line">
+              <span id="clock"></span>
+              <button class="grow" data-act="start">
+                <span id="startLabel">20 sn başlat</span> <kbd>Ctrl ↵</kbd>
+              </button>
+              <button class="grow" data-act="pause">
+                Duraklat <kbd>Ctrl ↵</kbd>
+              </button>
+              <button data-act="clear">Sıfırla</button>
+            </div>
+            <button class="gold" data-act="reveal">Cevapları aç</button>
+            <button class="gold" data-act="next">Yeni tur</button
+            ><button class="link" data-act="end">Turu erken bitir</button
+            ><button data-act="finish">Maçı bitir</button
+            ><button class="gold" data-act="again">Rövanş</button>
+          </section>
+          <details id="rules">
+            <summary>Nasıl oynanır?</summary>
+            <p>
+              Yeni turda en hızlı basan başlar. Birinci sırayı bulursa devam
+              eder. Aksi halde rakibi de bir cevap verir. Daha popüler cevabı
+              bulan takım oynar. İkisi de yanılırsa butonlar yeniden açılır.
+            </p>
+            <p>
+              Her takım bulduğu puanı alır. Sırasıyla 10, 15, 20, 25, 30 ve 35
+              puan verilir. Her yanlışta sıra değişir. İki yanlış yapan takım
+              turdan çıkar. Süre dolduğunda kararı sen verirsin.
+            </p>
+          </details>
+        </div>
+        <aside class="stack">
+          <div class="line">
+            <h2 id="code"></h2>
+            <small id="count"></small>
+          </div>
+          <p id="presence"></p>
+          <p id="offline" hidden></p>
+          <details id="invite">
+            <summary>Katılım QR kodu</summary>
+            <div class="stack">
+              <img id="qr" alt="Katılım QR kodu" />
+              <p id="url"></p>
+              <p id="tip"></p>
+            </div>
+          </details>
+          <hr />
+          <div id="names"></div>
+          <button data-act="shuffle">Takımları karıştır</button>
+        </aside>
+      </div>
+      <div hidden id="message" role="alert"></div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let state,
+        source,
+        room,
+        timeout,
+        lastPhase,
+        busy = false;
+      const teamLabel = { red: "Kırmızı", blue: "Mavi" };
+      $("room").value = localStorage.lastRoom || "";
+      const demoCode = new URLSearchParams(location.search).get("prova");
+      if (demoCode === "5555") {
+        $("room").value = demoCode;
+        $("setup").querySelector("h1").textContent = "Prova · 5555";
+        $("setup").querySelector("p").textContent =
+          "5 bot hazır. Prova yönetici kodunu gir ve odayı aç.";
+        $("capacity").closest("label").hidden = true;
+        $("setup").querySelector(".gold").hidden = true;
+        $("resume").className = "gold";
+      }
+      function soloPlayer() {
+        return JSON.parse(localStorage.getItem("solo-" + room) || "null");
+      }
+      async function soloAction(join) {
+        const res = await fetch(join ? "/join" : "/buzz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            room,
+            name: "Sen",
+            token: soloPlayer()?.token,
+            seq: state.seq,
+            round: state.round,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) return warn(data.error);
+        if (join) {
+          localStorage.setItem("solo-" + room, JSON.stringify(data));
+          connect(room);
+        }
+      }
+      $("solo").onclick = () => soloAction(true);
+      $("hit").onclick = () => soloAction(false);
+      function warn(s) {
+        $("message").hidden = false;
+        $("message").textContent = s;
+        clearTimeout(timeout);
+        timeout = setTimeout(() => ($("message").hidden = true), 3500);
+      }
+      async function act(action, id) {
+        if (busy) return;
+        if (action === "next") {
+          const absent = state.players.filter((p) => !p.online);
+          if (
+            absent.length &&
+            !confirm(
+              absent.map((p) => p.name).join(", ") +
+                " çevrimdışı. Yine de turu başlatmak istiyor musun?"
+            )
+          )
+            return;
+        }
+        if (
+          ["end", "finish", "remove", "again"].includes(action) &&
+          !confirm(
+            {
+              end: "Cevapları açmadan turu durdurmak istiyor musun?",
+              finish: "Maç bitsin mi?",
+              remove: "Oyuncu odadan çıkarılsın mı?",
+              again: "Puanlar sıfırlansın mı?",
+            }[action]
+          )
+        )
+          return;
+        try {
+          busy = true;
+          const res = await fetch("/host", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action,
+              id,
+              pin: $("pin").value.trim(),
+              room: room || $("room").value.trim(),
+              capacity: Number($("capacity").value),
+              value: $("value").value,
+              seq: state?.seq,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw Error(data.error);
+          if (data.room) connect(data.room);
+          if (["start", "pause", "clear"].includes(action)) $("value").focus();
+          if (["answer", "wrong", "undo", "next", "reset"].includes(action)) {
+            $("value").value = "";
+            if (!$("answer").hidden) $("value").focus();
+          }
+        } catch (e) {
+          warn(e.message);
+          if (action === "answer") $("value").select();
+        } finally {
+          busy = false;
+        }
+      }
+      function connect(code) {
+        room = localStorage.lastRoom = code;
+        $("setup").hidden = true;
+        $("links").hidden = false;
+        $("tv").href = "/tv?room=" + room;
+        $("code").textContent = "Oda " + room;
+        source?.close();
+        source = new EventSource(
+          "/events?room=" +
+            room +
+            (soloPlayer() ? "&token=" + soloPlayer().token : "")
+        );
+        source.onerror = () => {
+          $("status").textContent = "Bağlantı bekleniyor…";
+        };
+        source.onmessage = (e) => {
+          state = JSON.parse(e.data);
+          render();
+        };
+      }
+      function render() {
+        const s = state,
+          p = s.phase,
+          playing = ["duel", "play"].includes(p) && !s.botTurn,
+          full = s.players.length === s.capacity;
+        const connected = s.players.filter((x) => x.online).length;
+        const offline = s.players.length - connected;
+        $("desk").hidden = false;
+        if (lastPhase !== p || $("answer").hidden === playing) {
+          if (p === "lobby" || lastPhase === "lobby" || !lastPhase) {
+            $("invite").open = p === "lobby";
+            $("rules").open = p === "lobby";
+          }
+          $("answer").hidden = !playing;
+          if (playing) $("value").focus();
+          else $("value").value = "";
+          lastPhase = p;
+        }
+        $("presence").textContent =
+          connected +
+          " bağlı · " +
+          (s.capacity - s.players.length) +
+          " boş yer";
+        $("offline").hidden = !offline;
+        $("offline").textContent = offline + " oyuncu çevrimdışı";
+        $("progress").textContent =
+          s.question && p !== "finished"
+            ? s.answers.filter((a) => a?.team).length +
+              " / " +
+              s.answers.length +
+              " cevap bulundu"
+            : "";
+        $("status").textContent = s.practice ? "● PROVA · 5 BOT" : "● Bağlı";
+        $("practice").hidden = !s.practice;
+        if (s.practice) {
+          const me = s.players.find((x) => !x.bot);
+          $("solo").hidden = full;
+          $("hit").hidden = p !== "buzz" || !me || me.id !== soloPlayer()?.id;
+          $("guide").textContent =
+            (s.botNote ? s.botNote + " · " : "") +
+            (s.botTurn
+              ? s.botTurn + " düşünüyor…"
+              : !me
+              ? "Telefonla QR kodu okut veya aşağıdan katıl."
+              : teamLabel[me.team] +
+                " takımdasın. " +
+                (p === "buzz"
+                  ? "Botlardan önce bas!"
+                  : playing
+                  ? "Sıra sende. Cevabını yaz."
+                  : p === "lobby"
+                  ? "Yeni tur ile başla. Botlar 5–7,5 saniye sonra basar."
+                  : ""));
+        }
+        $("count").textContent =
+          s.players.length + " / " + s.capacity + " oyuncu";
+        if ($("url").textContent !== s.joinUrl) {
+          $("url").textContent = s.joinUrl;
+          $("qr").src = "/qr?room=" + room + "&network=" + encodeURIComponent(new URL(s.joinUrl).hostname);
+        }
+        $("tip").textContent = s.joinUrl.includes("127.0.0.1")
+          ? "Wi-Fi bağlantısı bekleniyor. Bağlanınca QR kod güncellenecek."
+          : "Telefonlar laptopla aynı Wi-Fi ağında olmalı.";
+        if (s.practice && room==="5555" && new URLSearchParams(location.search).has("https")) {
+          $("tv").href="/tv?room=5555&https=1";
+          if (!$("qr").src.includes(":31982/")) $("qr").src="http://127.0.0.1:31982/";
+          $("url").hidden=true;
+          $("tip").textContent="Geçici HTTPS bağlantısı · Mobil veriyle de katılabilirsin.";
+        }
+        $("scores").innerHTML = ["red", "blue"]
+          .map(
+            (t) =>
+              '<div class="team line ' +
+              t +
+              (s.active === t ? " live" : "") +
+              '"><div>' +
+              (t === "red" ? "Kırmızı" : "Mavi") +
+              "<br><small>" +
+              s.errors[t] +
+              ' / 2 yanlış</small></div><div class="scoreTotal"><b>' +
+              s.scores[t] +
+              "</b><small>Bu tur +" +
+              (s.roundScores?.[t] ?? 0) +
+              "</small></div></div>"
+          )
+          .join("");
+        $("phase").textContent =
+          (s.round ? "Tur " + s.round + " · " : "") +
+          {
+            lobby: "Bekleme odası",
+            buzz: "Butonlar açık",
+            duel: s.awaitingReply ? "Karşılık hakkı" : "Karşılaşma",
+            review: "Son kontrol",
+            play: "Cevap sırası",
+            end: "Tur sonu",
+            finished: "Maç sonu",
+          }[p];
+        $("question").textContent =
+          p === "finished"
+            ? "Maç tamamlandı"
+            : s.question || "TV ekranını aç ve odayı paylaş.";
+        $("notice").textContent =
+          p === "lobby"
+            ? !full
+              ? "Oyuncular bekleniyor…"
+              : offline
+              ? "Oda dolu. Bağlantıları kontrol et."
+              : "Oda hazır. Yeni tur ile başla."
+            : p === "review"
+            ? "Kalan cevaplar hâlâ gizli."
+            : p === "duel" && !s.awaitingReply && s.winner
+            ? s.winner.name +
+              " ilk bastı · " +
+              teamLabel[s.active] +
+              " takım cevaplıyor"
+            : s.notice;
+        let detail = "";
+        if (p === "review")
+          detail =
+            "Son işlemi geri alabilir veya cevapları açıp turu bitirebilirsin. Açtıktan sonra geri alamazsın.";
+        if (p === "duel" && s.awaitingReply)
+          detail =
+            "Daha popüler cevabı bulan devam eder. Puanlar iki takımda da kalır.";
+        if (p === "play" && s.duelResult) {
+          const d = s.duelResult;
+          const rank = (t) => (d[t] ? d[t] + ". sıra" : "—");
+          detail =
+            "Karşılaşmayı " +
+            teamLabel[d.winner] +
+            " kazandı · Kırmızı " +
+            rank("red") +
+            " · Mavi " +
+            rank("blue");
+        }
+        $("explain").hidden = !detail;
+        $("explain").textContent = detail;
+        $("clock").textContent =
+          s.timer === 0
+            ? "Süre doldu"
+            : "00:" + String(s.timer ?? 20).padStart(2, "0");
+        $("clock").classList.toggle("low", s.timer != null && s.timer <= 5);
+        $("timer").hidden = !playing;
+        const show = {
+          wrong: playing,
+          undo: s.canUndo && p !== "end" && p !== "finished",
+          reveal: p === "review",
+          reset: s.canReset,
+          next: p === "end" || p === "lobby",
+          end: playing || p === "buzz",
+          finish: p === "end",
+          again: p === "finished",
+          shuffle: p === "lobby",
+          start: !s.running,
+          pause: s.running,
+          clear: true,
+        };
+        for (const btn of document.querySelectorAll("[data-act]")) {
+          const a = btn.dataset.act;
+          btn.hidden = !show[a];
+          if (a === "next") btn.disabled = !full;
+          if (a === "start")
+            $("startLabel").textContent = s.timer ? "Devam et" : "20 sn başlat";
+        }
+        $("names").replaceChildren(
+          ...s.players.map((x) => {
+            const row = document.createElement("div"),
+              name = document.createElement("span"),
+              btn = document.createElement("button");
+            row.className = "line " + x.team;
+            name.textContent =
+              (x.online ? "● " : "○ ") +
+              x.name +
+              (x.online ? "" : " (çevrimdışı)");
+            btn.textContent = "×";
+            btn.hidden = !!x.bot;
+            btn.title = "Oyuncuyu çıkar";
+            btn.onclick = () => act("remove", x.id);
+            row.append(name, btn);
+            return row;
+          })
+        );
+      }
+      $("setup").onsubmit = (e) => {
+        e.preventDefault();
+        act(demoCode === "5555" ? "resume" : "create");
+      };
+      $("resume").onclick = () => act("resume");
+      $("leave").onclick = () => location.reload();
+      $("answer").onsubmit = (e) => {
+        e.preventDefault();
+        act("answer");
+      };
+      document.addEventListener("keydown", (e) => {
+        if (!state || e.isComposing || e.altKey || e.metaKey) return;
+        const withAnswer = !$("answer").hidden;
+        const target = e.target === $("value") || e.target === document.body;
+        let action;
+        if (withAnswer && target && e.key === "Enter") {
+          if (e.shiftKey) action = "wrong";
+          else if (e.ctrlKey) action = state.running ? "pause" : "start";
+        }
+        if (
+          e.ctrlKey &&
+          e.key.toLowerCase() === "z" &&
+          !$("value").value &&
+          state.canUndo
+        )
+          action = "undo";
+        if (!action) return;
+        e.preventDefault();
+        if (!e.repeat)
+          document
+            .querySelector('[data-act="' + action + '"]:not([hidden])')
+            ?.click();
+      });
+      document
+        .querySelectorAll("[data-act]")
+        .forEach((btn) => (btn.onclick = () => act(btn.dataset.act)));
+    </script>
+  </body>
+</html>

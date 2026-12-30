@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0a28" />
+    <title>Yarışmacı • Altı Cevap</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --cream: #fff6df;
+        --gold: #ffdb88;
+        --dim: #c5c5e7;
+        --line: #ffffff27;
+        --red: #ff5b6f;
+        --blue: #65baff;
+      }
+      body {
+        margin: 0;
+        background: #090921;
+        color: var(--cream);
+        font: 500 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+          sans-serif;
+      }
+      body:before,
+      body:after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+      }
+      body:before {
+        background: radial-gradient(
+            ellipse at 50% 78%,
+            #39378669,
+            transparent 61%
+          ),
+          linear-gradient(
+            114deg,
+            transparent 15%,
+            #8485ff11 15.1%,
+            transparent 29%
+          ),
+          linear-gradient(
+            -114deg,
+            transparent 15%,
+            #8485ff11 15.1%,
+            transparent 29%
+          ),
+          radial-gradient(ellipse at 50% 0%, #322773, #10103b 47%, #07071c);
+      }
+      body:after {
+        background: radial-gradient(#fff3de19 1px, transparent 1.4px) 50% 0/16px
+          16px;
+        mask-image: linear-gradient(black, transparent 70%);
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        outline-offset: 4px;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      main {
+        margin: auto;
+        width: min(100%, 510px);
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding: max(18px, env(safe-area-inset-top)) 20px
+          max(18px, env(safe-area-inset-bottom));
+      }
+      #entry {
+        margin: auto 0;
+        padding: 20px 0;
+      }
+      .logo {
+        text-align: center;
+        line-height: 0.96;
+        font-size: clamp(32px, 10.5vw, 48px);
+        letter-spacing: -0.055em;
+        font-weight: 1000;
+        text-shadow: 0 3px #c27731, 0 6px #692f38, 0 8px 30px #10102a;
+        transform: rotate(-4deg);
+        margin-bottom: 44px;
+      }
+      .logo b {
+        display: block;
+        color: var(--gold);
+        font-size: 1.22em;
+      }
+      .stars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--gold);
+        font-size: 20px;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .stars:before,
+      .stars:after {
+        content: "";
+        height: 2px;
+        width: 58px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+      }
+      .stars:after {
+        transform: rotate(180deg);
+      }
+      form {
+        border: 1px solid #fff4cb40;
+        background: linear-gradient(150deg, #2b2760, #161442);
+        border-radius: 26px;
+        box-shadow: 0 14px 48px #0004, inset 0 1px #fff2;
+        padding: 24px;
+      }
+      label {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      input {
+        border-radius: 13px;
+        padding: 15px 16px;
+        display: block;
+        width: 100%;
+        background: #090a27aa;
+        border: 1px solid var(--line);
+        font-size: 18px;
+        margin-bottom: 20px;
+      }
+      input:focus {
+        outline: 2px solid var(--gold);
+        outline-offset: 0;
+      }
+      input::placeholder {
+        color: #b1b1d2;
+      }
+      #submit {
+        background: linear-gradient(#ffe6a9, #ffbc53);
+        width: 100%;
+        padding: 15px;
+        border-radius: 14px;
+        box-shadow: 0 4px #a35c22, 0 9px 22px #0503225c;
+        color: #301743;
+        font-size: 18px;
+        font-weight: 850;
+      }
+      #submit:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px #a35c22;
+      }
+      #error {
+        margin: 20px 0 0;
+        font-weight: 600;
+        color: #ffb5bc;
+      }
+      #error:empty {
+        display: none;
+      }
+      #game {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 2.1vh, 22px);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      header,
+      .identity,
+      .scores,
+      .team,
+      .actions,
+      .status,
+      footer {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .actions,
+      footer {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .identity {
+        gap: 12px;
+        min-width: 0;
+      }
+      .identity > div:last-child {
+        min-width: 0;
+      }
+      #player {
+        font-size: 21px;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #teamName,
+      .eyebrow,
+      footer {
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 1.2px;
+      }
+      #avatar {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--color);
+        color: #100c2d;
+        font-size: 21px;
+        font-weight: 900;
+        box-shadow: 0 0 0 3px #ffffff20;
+        flex: none;
+      }
+      #teamName {
+        color: var(--color);
+      }
+      #mates {
+        color: var(--dim);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+      #mates:empty, .expanded #mates { display: none; }
+      .icon {
+        border: 1px solid var(--line);
+        background: #171643;
+        border-radius: 14px;
+        height: 46px;
+        width: 46px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+      .scores {
+        position: relative;
+        justify-content: center;
+        gap: 6px;
+      }
+      .team {
+        flex: 1;
+        background: linear-gradient(120deg, #9e1f46, #571737);
+        border-radius: 16px;
+        justify-content: space-between;
+        padding: 10px 25px 10px 15px;
+        border: 1px solid #ff809752;
+        min-height: 62px;
+      }
+      .team.blue {
+        flex-direction: row-reverse;
+        background: linear-gradient(-120deg, #154797, #152763);
+        padding: 10px 15px 10px 25px;
+        border-color: #68adff77;
+      }
+      .team.active {
+        border-color: var(--gold);
+        box-shadow: 0 0 15px #ffcd6a36;
+      }
+      .team strong {
+        font-size: clamp(19px, 6.3vw, 32px);
+        font-variant-numeric: tabular-nums;
+      }
+      .team small {
+        display: block;
+        color: #fff5ef;
+        font-size: 11px;
+        letter-spacing: 0.6px;
+        font-weight: 800;
+      }
+      .team span {
+        font-size: 17px;
+        letter-spacing: 3px;
+        line-height: 1;
+      }
+      .team.blue small {
+        text-align: right;
+      }
+      .team i {
+        font-style: normal;
+        color: #fff4;
+      }
+      .team i.used {
+        color: var(--cream);
+      }
+      #timer {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        aspect-ratio: 1;
+        background: #171036;
+        border-radius: 100%;
+        border: 2px solid #c49d66;
+        color: var(--gold);
+        font-size: 19px;
+        font-weight: 900;
+        box-shadow: 0 4px 14px #0003;
+      }
+      #timer.last {
+        color: #ffa49b;
+        border-color: var(--red);
+      }
+      #prompt {
+        text-align: center;
+        margin: auto 0 0;
+        overflow-wrap: anywhere;
+      }
+      .eyebrow {
+        color: var(--gold);
+        letter-spacing: 1.8px;
+      }
+      h1 {
+        font-size: clamp(21px, 6vw, 30px);
+        margin: 7px 0 0;
+        line-height: 1.18;
+        text-wrap: balance;
+        letter-spacing: -0.025em;
+      }
+      #pad {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(12px, 2.2vh, 25px);
+        margin: auto 0;
+        width: 100%;
+        text-align: center;
+      }
+      #status {
+        color: var(--cream);
+        font-size: clamp(18px, 5vw, 23px);
+        font-weight: 820;
+        overflow-wrap: anywhere;
+      }
+      #status.red, #status.blue {
+        padding: 6px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--red);
+        background: #8b173d;
+      }
+      #status.blue {
+        border-color: var(--blue);
+        background: #154896;
+      }
+      #clock { display:none; }
+      .expanded #clock:not(:empty) {
+        display: block;
+        font-size: clamp(26px, 5vh, 48px);
+        font-variant-numeric: tabular-nums;
+        color: var(--gold);
+        font-weight: 900;
+        line-height: 1;
+      }
+      .expanded #clock.last:not(:empty) { color: #ff887c; }
+      #buzz {
+        --top: #a6a6c0;
+        --middle: #70728c;
+        --bottom: #434561;
+        --edge: #292942;
+        --shine: #aaaac429;
+        position: relative;
+        isolation: isolate;
+        width: min(73vw, 36vh, 355px);
+        width: min(73vw, 36dvh, 355px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: conic-gradient(from 4deg, #908fa6, #f8f6ee 12%, #68637f 24%, #18162e 36%, #cac9df 52%, #3b384f 68%, #67667b 76%, #fff8ea 90%, #908fa6);
+        box-shadow: inset 0 2px 2px #fff9, 0 5px #28233c, 0 9px #0a081a, 0 11px #494666, 0 20px 30px #03001499,
+          0 0 50px var(--shine);
+        padding: 0;
+        touch-action: none;
+      }
+      #buzz:before,
+      #buzz:after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        inset: 2%;
+        background: linear-gradient(#292841, #0a091f);
+        z-index: -2;
+      }
+      #buzz:after {
+        inset: 4%;
+        background: repeating-conic-gradient(
+          var(--top) 0 1.4deg,
+          transparent 1.4deg 9deg
+        );
+        mask-image: radial-gradient(closest-side, transparent 95%, black 96%);
+        z-index: -1;
+      }
+      #cap {
+        position: absolute;
+        inset: 6.5% 8% 12%;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse 58% 34% at 49% 9%, #fff9, #ffffff18 70%, transparent 72%),
+          radial-gradient(ellipse at 46% 37%, var(--top), var(--middle) 51%, var(--bottom) 72%, var(--edge));
+        box-shadow: inset 0 4px 4px #fff6, inset 0 -6px 10px #0004,
+          0 0.07em var(--bottom), 0 0.28em var(--edge), 0 0.32em 0.24em #000c;
+        font-size: clamp(21px, min(8vw, 6vh), 50px);
+        font-weight: 950;
+        letter-spacing: 0.05em;
+        text-shadow: 0 2px 3px #0006;
+        transition: transform 130ms cubic-bezier(.1,.85,.44,1.55), box-shadow 100ms;
+      }
+      #cap:before {
+        content: "";
+        position: absolute;
+        inset: 5%;
+        border-top: 2px solid #ffffff70;
+        border-radius: 100%;
+      }
+      #buzz.live {
+        --top: #ff6556;
+        --middle: #fb1d31;
+        --bottom: #bf0920;
+        --edge: #76071a;
+        --shine: #ff213e80;
+      }
+      #buzz.live #cap, #buzz.won #cap {
+        font-size: clamp(28px, min(12vw, 8vh), 72px);
+      }
+      #buzz.won {
+        --top: #7cffa4;
+        --middle: #00b87e;
+        --bottom: #047054;
+        --edge: #064732;
+        --shine: #1efdb357;
+      }
+      #buzz:active #cap,
+      #buzz.sent #cap {
+        transition-duration: 45ms;
+        transform: translateY(5%) scale(.985);
+        box-shadow: inset 0 -6px 12px #0004, 0 0.04em var(--edge);
+      }
+      #hint {
+        font-size: 14px;
+        color: var(--dim);
+        margin-top: 3px;
+      }
+      footer {
+        color: #b9b9e1;
+        font-size: 11px;
+      }
+      #connection:before {
+        display: inline-block;
+        content: "";
+        width: 7px;
+        height: 7px;
+        background: #ffb052;
+        border-radius: 50%;
+        margin-right: 7px;
+      }
+      #connection.ok:before {
+        background: #59f8bb;
+        box-shadow: 0 0 9px #59f8bb99;
+      }
+      .expanded main {
+        max-width: none;
+        width: 100%;
+      }
+      .expanded .scores,
+      .expanded footer,
+      .expanded #prompt {
+        display: none;
+      }
+      .expanded #buzz {
+        width: min(89vw, 60vh);
+        width: min(89vw, 60dvh);
+      }
+      .expanded #status {
+        font-size: clamp(18px, 5vw, 27px);
+      }
+      .expanded #pad {
+        flex: 1;
+      }
+      @media (max-height: 735px) {
+        #game { gap: 9px; }
+        #pad { gap: 12px; }
+        #buzz { width: min(65vw, 31dvh); }
+        .expanded #buzz { width: min(87vw, 54dvh); }
+        #mates { font-size: 13px; }
+      }
+      @media (max-width: 365px) {
+        main {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .team {
+          padding-left: 8px;
+        }
+        .team.blue {
+          padding-right: 8px;
+        }
+        .team small {
+          font-size: 10px;
+        }
+      }
+      @media (max-height: 650px) {
+        #game {
+          gap: 8px;
+        }
+        #buzz {
+          width: min(64vw, 29vh);
+        }
+        #pad {
+          gap: 10px;
+        }
+        h1 {
+          font-size: 19px;
+        }
+        .team {
+          min-height: 52px;
+          padding-block: 6px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 540px) {
+        main {
+          width: 100%;
+          padding: 12px
+            max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+        }
+        #game {
+          display: grid;
+          grid-template-columns: 1.1fr 1fr;
+          align-content: center;
+          gap: 14px 20px;
+        }
+        #pad {
+          grid-column: 2;
+          grid-row: 1/6;
+        }
+        #buzz {
+          width: min(35vw, 58dvh);
+        }
+        #prompt {
+          margin: auto;
+        }
+        .expanded #game {
+          display: flex;
+          position: relative;
+        }
+        .expanded header {
+          position: absolute;
+          width: 100%;
+          z-index: 1;
+          pointer-events: none;
+        }
+        .expanded .icon {
+          pointer-events: auto;
+        }
+        .expanded .identity {
+          display: none;
+        }
+        .expanded header {
+          justify-content: flex-end;
+        }
+        .expanded #buzz {
+          width: min(73vw, 62dvh);
+        }
+        .expanded #status {
+          font-size: 17px;
+        }
+        .expanded #clock {
+          position: absolute;
+          left: 0;
+          top: 4px;
+        }
+        .expanded #pad { gap: 8px; }
+        #entry {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: center;
+          padding: 0;
+        }
+        .logo {
+          font-size: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="entry">
+        <div class="logo">
+          <div class="stars" aria-hidden="true">✦ ★ ✦</div>
+          ALTI<b>CEVAP</b>
+        </div>
+        <form id="join">
+          <label for="room">Oda kodu</label>
+          <input
+            id="room"
+            placeholder="Oda kodunu gir"
+            required
+            autocomplete="off"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+          />
+          <label for="name">Takma adın</label>
+          <input
+            id="name"
+            placeholder="Sana ne diyelim?"
+            required
+            maxlength="20"
+            autocapitalize="words"
+            autocomplete="nickname"
+          />
+          <button id="submit">Oyuna katıl →</button>
+          <p role="alert" id="error"></p>
+        </form>
+      </section>
+      <section id="game" hidden>
+        <header>
+          <div class="identity">
+            <div id="avatar"></div>
+            <div>
+              <div id="player"></div>
+              <div id="teamName"></div>
+            </div>
+          </div>
+          <button
+            id="expand"
+            class="icon"
+            aria-label="Tam ekran"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path id="expandIcon" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            </svg>
+          </button>
+        </header>
+        <div id="mates"></div>
+        <div class="scores">
+          <div id="red" class="team">
+            <div>
+              <small>KIRMIZI</small><span><i>×</i><i>×</i></span>
+            </div>
+            <strong>0</strong>
+          </div>
+          <div id="blue" class="team blue">
+            <div>
+              <small>MAVİ</small><span><i>×</i><i>×</i></span>
+            </div>
+            <strong>0</strong>
+          </div>
+          <div id="timer">✦</div>
+        </div>
+        <section id="prompt">
+          <div id="round" class="eyebrow"></div>
+          <h1 id="question"></h1>
+        </section>
+        <div id="pad">
+          <div id="status" role="status"></div>
+          <div id="clock" role="timer"></div>
+          <button id="buzz"><span id="cap"></span></button>
+          <div id="hint"></div>
+        </div>
+        <footer><span id="connection"></span><span id="code"></span></footer>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const team = { red: "Kırmızı", blue: "Mavi" };
+      const storage = {
+        read(key) {
+          try {
+            return localStorage.getItem("alti:" + key);
+          } catch {
+            return null;
+          }
+        },
+        write(key, val) {
+          try {
+            localStorage.setItem("alti:" + key, val);
+          } catch {}
+        },
+        remove(key) {
+          try {
+            localStorage.removeItem("alti:" + key);
+          } catch {}
+        },
+      };
+      let room = (new URLSearchParams(location.search).get("room") || "")
+        .trim()
+        .toUpperCase();
+      let stream,
+        token,
+        id,
+        state,
+        online = false,
+        expanded = false,
+        sending = false,
+        warning = "";
+      $("room").value = room;
+
+      async function post(path, body) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          });
+          const result = await res.json();
+          if (!res.ok)
+            throw Object.assign(
+              new Error(result.error || "İstek kabul edilmedi."),
+              { status: res.status }
+            );
+          return result;
+        } catch (error) {
+          if (error.status) throw error;
+          throw new Error("Sunucuya ulaşılamadı. Wi-Fi bağlantını kontrol et.");
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      async function join(resume) {
+        $("error").textContent = "";
+        $("submit").disabled = $("room").disabled = $("name").disabled = true;
+        $("submit").textContent = "Bağlanıyor…";
+        try {
+          const result = await post(
+            "/join",
+            resume
+              ? { room, token: resume }
+              : { room, name: $("name").value.trim() }
+          );
+          token = result.token;
+          id = result.id;
+          storage.write(room, token);
+          history.replaceState(null, "", "?room=" + encodeURIComponent(room));
+          connect();
+        } catch (error) {
+          if (resume && [400, 401, 403, 404, 410].includes(error.status))
+            storage.remove(room);
+          $("error").textContent = error.message;
+        } finally {
+          $("submit").disabled =
+            $("room").disabled =
+            $("name").disabled =
+              false;
+          $("submit").textContent = "Oyuna katıl →";
+        }
+      }
+
+      function connect() {
+        stream?.close();
+        const events = new EventSource(
+          "/events?" + new URLSearchParams({ room, token })
+        );
+        stream = events;
+        events.onmessage = (event) => {
+          if (events !== stream) return;
+          const next = JSON.parse(event.data);
+          const me = next.players?.find((p) => p.id === id);
+          if (!me) {
+            events.close();
+            storage.remove(room);
+            setExpanded(false);
+            stream = state = token = null;
+            online = false;
+            $("game").hidden = true;
+            $("entry").hidden = false;
+            $("error").textContent = next.error || "Artık odada değilsin.";
+            return;
+          }
+          if (next.seq !== state?.seq || next.phase !== state?.phase)
+            warning = "";
+          state = next;
+          online = true;
+          $("entry").hidden = true;
+          $("game").hidden = false;
+          $("player").textContent = me.name;
+          $("avatar").textContent =
+            Array.from(me.name)[0]?.toLocaleUpperCase("tr") || "★";
+          $("teamName").textContent =
+            team[me.team].toLocaleUpperCase("tr") + " TAKIM";
+          $("game").style.setProperty("--color", "var(--" + me.team + ")");
+          const mates = next.players.filter(p => p.team === me.team && p.id !== id);
+          $("mates").textContent = mates.length
+            ? "Takımın · " + mates.map(p => p.name + (p.online ? "" : " (çevrimdışı)")).join(" · ")
+            : "";
+          $("code").textContent = "ODA " + room;
+          render();
+        };
+        events.onerror = () => {
+          if (events !== stream) return;
+          online = false;
+          if (!state) $("error").textContent = "Odaya yeniden bağlanılıyor…";
+          render();
+          if (events.readyState === EventSource.CLOSED)
+            setTimeout(() => {
+              if (stream === events) join(token);
+            }, 2500);
+        };
+      }
+
+      function result(s) {
+        if (s.scores.red === s.scores.blue) return "Berabere!";
+        return (
+          team[s.scores.red > s.scores.blue ? "red" : "blue"] +
+          " takım kazandı!"
+        );
+      }
+      function canBuzz() {
+        return online && state?.phase === "buzz" && !sending;
+      }
+      function render() {
+        if (!state) return;
+        const s = state;
+        for (const color of ["red", "blue"]) {
+          $(color).classList.toggle("active", s.active === color);
+          $(color).querySelector("strong").textContent = s.scores[color];
+          $(color)
+            .querySelectorAll("i")
+            .forEach((mark, i) =>
+              mark.classList.toggle("used", s.errors[color] > i)
+            );
+        }
+        $("timer").textContent = s.timer ?? "✦";
+        $("timer").classList.toggle("last", s.timer != null && s.timer <= 5);
+        $("clock").textContent = s.timer == null ? "" : "00:" + String(s.timer).padStart(2,"0");
+        $("clock").classList.toggle("last", s.timer != null && s.timer <= 5);
+        $("round").textContent =
+          s.phase === "lobby"
+            ? "BEKLEME ODASI"
+            : s.phase === "finished"
+            ? "OYUN BİTTİ"
+            : "TUR " + s.round;
+        $("question").textContent =
+          s.phase === "lobby"
+            ? s.players.length + " / " + s.capacity + " oyuncu katıldı"
+            : s.phase === "finished"
+            ? result(s)
+            : s.question;
+        $("connection").textContent = online ? "BAĞLANDIN" : "BAĞLANIYOR…";
+        $("connection").classList.toggle("ok", online);
+        const first = !s.awaitingReply && s.winner?.id === id;
+        const ours = s.players.find(p => p.id === id)?.team === s.active;
+        const active = s.active
+          ? team[s.active] + " takım • " + (ours ? "Sıra sizde" : "Sıra rakipte")
+          : "Cevap bekleniyor";
+        const messages = {
+          lobby: ["Sunucu bekleniyor", "HAZIR"],
+          buzz: sending ? ["Gönderiliyor…", "•••"] : ["Hemen bas!", "BAS"],
+          duel: [active, first ? "İLK!" : "KİLİTLİ"],
+          play: [active, "KİLİTLİ"],
+          review: ["Sunucu bekleniyor", "BEKLE"],
+          end: ["Tur bitti", "BEKLE"],
+          finished: [result(s), "FİNAL"],
+        };
+        const [status, cap] = online
+          ? messages[s.phase]
+          : ["Yeniden bağlanılıyor…", "BEKLE"];
+        $("status").textContent = status;
+        $("status").className = online && ["duel","play"].includes(s.phase) ? s.active || "" : "";
+        $("cap").textContent = cap;
+        $("buzz").className = canBuzz()
+          ? "live"
+          : sending && s.phase === "buzz"
+          ? "sent"
+          : online && first && s.phase === "duel"
+          ? "won"
+          : "";
+        $("buzz").setAttribute(
+          "aria-label",
+          canBuzz() ? "Söz almak için bas" : expanded ? status : "Butonu büyüt"
+        );
+        $("hint").textContent =
+          warning ||
+          (s.phase === "duel"
+            ? s.awaitingReply ? "Karşı cevap hakkı" : first ? "İlk sen bastın!" : (s.winner?.name || "Rakip") + " ilk bastı"
+            : s.phase === "end" && s.roundScores
+            ? "Bu tur • Kırmızı +" + s.roundScores.red + " · Mavi +" + s.roundScores.blue
+            : s.phase === "review"
+            ? "Cevaplar birazdan açılacak"
+            : !expanded && s.phase !== "buzz"
+            ? "Büyütmek için butona dokun"
+            : s.phase === "buzz"
+            ? "İlk basan söz alır"
+            : s.timer != null
+            ? s.timer + " saniye"
+            : "Altı Cevap");
+      }
+
+      function setExpanded(value) {
+        expanded = value;
+        render();
+        document.body.classList.toggle("expanded", value);
+        $("expand").setAttribute("aria-label", value ? "Küçült" : "Tam ekran");
+        $("expand").setAttribute("aria-pressed", String(value));
+        $("expandIcon").setAttribute(
+          "d",
+          value
+            ? "M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"
+            : "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"
+        );
+        if (value)
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        else if (document.fullscreenElement)
+          document.exitFullscreen().catch(() => {});
+      }
+      $("expand").onclick = () => setExpanded(!expanded);
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) setExpanded(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && expanded) setExpanded(false);
+      });
+
+      async function press() {
+        if (!canBuzz()) {
+          if (!expanded && state?.phase !== "buzz") setExpanded(true);
+          return;
+        }
+        const { round, seq } = state;
+        sending = true;
+        warning = "";
+        const request = post("/buzz", { room, token, round, seq });
+        render();
+        navigator.vibrate?.(35);
+        try {
+          await request;
+        } catch (error) {
+          if (state?.seq === seq) warning = error.message;
+        } finally {
+          sending = false;
+          render();
+        }
+      }
+      // Send on contact. Never replay a tap when its synthesized click arrives.
+      $("buzz").onpointerdown = (e) => {
+        if (e.isPrimary && e.button === 0) press();
+      };
+      $("buzz").onclick = (e) => {
+        if (e.detail === 0 || !window.PointerEvent) press();
+      };
+      $("join").onsubmit = (e) => {
+        e.preventDefault();
+        room = $("room").value.trim().toUpperCase();
+        join(storage.read(room));
+      };
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted && token) connect();
+      });
+      if (room && storage.read(room)) join(storage.read(room));
+    </script>
+  </body>
+</html>
