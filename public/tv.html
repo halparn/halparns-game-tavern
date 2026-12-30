@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Altı Cevap • Yarışma ekranı</title>
+    <title>Halparn’s Game Tavern • Yarışma ekranı</title>
     <style>
       * {
         box-sizing: border-box;
@@ -649,6 +649,7 @@
         </svg>
       </button>
     </nav>
+    <script src="/connection.js"></script>
     <script>
       const el = (id) => document.getElementById(id);
       const room = encodeURIComponent(
@@ -706,13 +707,13 @@
         const online = s.players.filter(p => p.online).length;
         const offline = s.players.length - online;
         return (
-          '<div class="ornament">✦ &nbsp; YILBAŞI ÖZEL &nbsp; ✦</div>' +
+          '<div class="ornament">✦ &nbsp; HALPARN’S GAME TAVERN &nbsp; ✦</div>' +
           logo +
           '<div class="lobby">' +
           roster(s, "red") +
           frame(
             remote ? '<img class="qr" alt="Prova HTTPS katılım kodu" src="http://127.0.0.1:31982/">' :
-            '<img class="qr" alt="Odaya katılma kodu" src="/qr?room=' +
+            '<img class="qr" alt="Odaya katılma kodu" src="' + qrPath() +
               room +
               "&amp;network=" + encodeURIComponent(new URL(s.joinUrl).hostname) +
               (alternate ? "&amp;bonjour=1" : "") +
@@ -730,7 +731,7 @@
           '<p class="sub">Oda <b class="gold">' +
           safe(s.room) +
           "</b> &nbsp; · &nbsp; " +
-          (remote ? "Geçici HTTPS · Mobil veriyle de katılabilirsin" : safe(alternate ? s.bonjourUrl : s.joinUrl) + toggle) +
+          (remote ? "Geçici HTTPS · Mobil veriyle de katılabilirsin" : (cloud ? "Katılım için telefon kamerasını kullan" : safe(alternate ? s.bonjourUrl : s.joinUrl) + toggle)) +
           "</p>"
         );
       }
@@ -952,7 +953,7 @@
       if (!room)
         el("stage").textContent = "Yarışma ekranını sunucu panelinden açın.";
       else {
-        const stream = new EventSource("/events?room=" + room);
+        const stream = new RoomUpdates("/events?room=" + room);
         stream.onmessage = (e) => {
           el("status").textContent = "";
           render(JSON.parse(e.data));

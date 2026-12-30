@@ -54,3 +54,14 @@ Oyun varsayılan olarak altı örnek soru içerir. Kendi havuzun için `private/
 - `qr/` qrcode-terminal paketindeki QRCode modülü ve lisans bilgileri
 
 `node test.js` ayrı bir geçici dizinde altı oyuncuyla entegrasyon testlerini çalıştırır.
+
+## Vercel ve Supabase
+
+Vercel, `public/` içindeki ekranları ve `api/game.js` işlevini yayınlar. Bulut sürümünde oda durumu Supabase Postgres üzerinde saklanır. Aynı sürüme yapılan eşzamanlı yazmalardan yalnızca biri kabul edilir. Bot zamanları oyun kaydına yazılır. Bağlı ekranlar durumu sorguladığında süresi gelen bot oynar.
+
+1. Yeni bir Supabase projesinde `supabase/migrations/` altındaki SQL dosyasını uygula.
+2. Rastgele bir sunucu anahtarı üret. Anahtarın SHA-256 özetini küçük harfli hex olarak özel `tavern_private.config.digest` sütununa tek satır ekle.
+3. Vercel üretim ortamında `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TAVERN_SECRET` (sunucu anahtarı), `TAVERN_PIN` (yönetici kodu) ve `PRACTICE_INVITE` (32 rastgele hex karakteri) tanımla. Gerçek değerleri repoya yazma.
+4. GitHub reposunu Vercel’e bağla. Ana sayfada yönetim paneli, `/?prova=5555` adresinde beş botlu prova bulunur. Oyuncu daveti TV'deki QR kodla paylaşılır.
+
+Bulut sürümü yalnızca örnek soruları kullanır. Özel yerel sorular ve kayıtlar dağıtıma dahil edilmez.

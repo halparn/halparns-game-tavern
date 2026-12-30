@@ -2,7 +2,7 @@ const http = require("node:http"),
   os = require("node:os"),
   fs = require("node:fs");
 const { randomInt } = require("node:crypto");
-const QR = require("./qr"),
+const actions = require("./lib/actions"),
   game = require("./game"),
   { check } = game;
 process.chdir(__dirname);
@@ -45,27 +45,6 @@ const hostname = os.hostname();
 const bonjour = room => /^[a-z0-9-]+\.local$/i.test(hostname)
   ? "http://" + hostname + ":" + port + "/join?room=" + room
   : null;
-function svg(url) {
-  const qr = new QR(-1, 0);
-  qr.addData(url);
-  qr.make();
-  const size = qr.modules.length + 8;
-  let d = "";
-  qr.modules.forEach((row, y) =>
-    row.forEach((on, x) => {
-      if (on) d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
-    })
-  );
-  return (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
-    size +
-    " " +
-    size +
-    '" width="540" height="540" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="' +
-    d +
-    '"/></svg>'
-  );
-}
 function send(res, data, type = "application/json", status = 200) {
   res.writeHead(status, {
     "Content-Type": type + "; charset=utf-8",
@@ -119,6 +98,7 @@ const server = http.createServer(async (req, res) => {
       req.socket.remoteAddress === "127.0.0.1" &&
       ["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host);
     if (req.method === "GET") {
+      if(path==="/connection.js")return send(res,fs.readFileSync("public/connection.js","utf8"),"application/javascript");
       if (Object.hasOwn(pages, path)) {
         const code = url.searchParams.get("room");
         if (path === "/join" && rooms[code] && /^\d{4}$/.test(code) &&
@@ -143,7 +123,7 @@ const server = http.createServer(async (req, res) => {
       check(/^\d{4}$/.test(room) && rooms[room], "Oda bulunamadı.");
       if (path === "/qr") {
         const alternate = url.searchParams.has("bonjour") && bonjour(room);
-        return send(res, svg(alternate || link(room)), "image/svg+xml");
+        return send(res, actions.svg(alternate || link(room)), "image/svg+xml");
       }
       if (path === "/events") {
         const id = rooms[room].players.find(
@@ -203,51 +183,7 @@ const server = http.createServer(async (req, res) => {
     if (path === "/buzz") game.buzz(g, b);
     else if (path === "/host") {
       if (b.action === "resume") return send(res, { room: g.room });
-      check(b.seq === g.seq, "Ekran güncellendi. Tekrar deneyin.");
-      if (practice) {
-        if (b.action === "remove")
-          check(
-            !g.players.find((p) => p.id === b.id)?.bot,
-            "Prova botları sabit."
-          );
-        if (["answer", "wrong", "start", "pause", "clear"].includes(b.action))
-          check(!practice.responder(g), "Bot cevap veriyor.");
-      }
-      if (b.action === "undo") {
-        check(g.undo && g.phase !== "end", "Geri alınacak cevap yok.");
-        Object.assign(g, g.undo, {
-          undo: null,
-          effect: "none",
-          deadline: null,
-          remaining: null,
-        });
-      } else {
-        if (["answer", "wrong", "end"].includes(b.action)) {
-          const {
-            phase,
-            active,
-            first,
-            scores,
-            opened,
-            errors,
-            notice,
-            winner,
-          } = g;
-          g.undo = structuredClone({
-            duelResult: g.duelResult ?? null,
-            phase,
-            active,
-            first,
-            scores,
-            opened,
-            errors,
-            notice,
-            winner,
-          });
-        } else if (!["start", "pause", "clear"].includes(b.action))
-          g.undo = null;
-        game.control(g, b, bank);
-      }
+      actions.control(g,b,bank,practice);
     } else check(false);
     g.seq++;
     commit(g);

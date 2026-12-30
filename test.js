@@ -4,7 +4,7 @@ const fs = require("node:fs"),
 const { once } = require("node:events");
 const { spawn } = require("node:child_process");
 const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "alti-"));
-for (const f of ["game.js", "server.js", "qr", "public"])
+for (const f of ["game.js", "server.js", "qr", "public", "lib", "practice.js"])
   fs.cpSync(f, path.join(dir, f), { recursive: true });
 fs.mkdirSync(path.join(dir, "private"));
 const bank = [1, 2, 3].map((i) => ({

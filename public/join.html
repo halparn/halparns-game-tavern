@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0b0a28" />
-    <title>Yarışmacı • Altı Cevap</title>
+    <title>Yarışmacı • Halparn’s Game Tavern</title>
     <style>
       * {
         box-sizing: border-box;
@@ -621,7 +621,7 @@
       <section id="entry">
         <div class="logo">
           <div class="stars" aria-hidden="true">✦ ★ ✦</div>
-          ALTI<b>CEVAP</b>
+          HALPARN’S<b style="font-size: .96em">GAME TAVERN</b>
         </div>
         <form id="join">
           <label for="room">Oda kodu</label>
@@ -696,6 +696,7 @@
         <footer><span id="connection"></span><span id="code"></span></footer>
       </section>
     </main>
+    <script src="/connection.js"></script>
     <script>
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -736,7 +737,7 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-          const res = await fetch(path, {
+          const res = await gameFetch(path, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
@@ -751,7 +752,7 @@
           return result;
         } catch (error) {
           if (error.status) throw error;
-          throw new Error("Sunucuya ulaşılamadı. Wi-Fi bağlantını kontrol et.");
+          throw new Error("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.");
         } finally {
           clearTimeout(timeout);
         }
@@ -771,7 +772,7 @@
           token = result.token;
           id = result.id;
           storage.write(room, token);
-          history.replaceState(null, "", "?room=" + encodeURIComponent(room));
+          history.replaceState(null, "", "?room=" + encodeURIComponent(room)+inviteQuery());
           connect();
         } catch (error) {
           if (resume && [400, 401, 403, 404, 410].includes(error.status))
@@ -788,7 +789,7 @@
 
       function connect() {
         stream?.close();
-        const events = new EventSource(
+        const events = new RoomUpdates(
           "/events?" + new URLSearchParams({ room, token })
         );
         stream = events;
@@ -963,7 +964,7 @@
         render();
         navigator.vibrate?.(35);
         try {
-          await request;
+          await request; stream?.refresh?.();
         } catch (error) {
           if (state?.seq === seq) warning = error.message;
         } finally {

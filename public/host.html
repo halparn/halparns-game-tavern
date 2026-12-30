@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Altı Cevap • Sunucu</title>
+    <title>Halparn’s Game Tavern • Sunucu</title>
     <style>
       * {
         box-sizing: border-box;
@@ -368,7 +368,7 @@
   <body>
     <main>
       <header>
-        <strong>ALTI CEVAP</strong><small id="status">SUNUCU PANELİ</small>
+        <strong>HALPARN’S GAME TAVERN</strong><small id="status">SUNUCU PANELİ</small>
         <nav id="links" hidden>
           <a id="tv" class="gold" target="_blank">TV ekranı ↗</a
           ><button id="leave" class="link">Oda değiştir</button>
@@ -492,7 +492,7 @@
             <div class="stack">
               <img id="qr" alt="Katılım QR kodu" />
               <p id="url"></p>
-              <p id="tip"></p>
+              <button id="restart" class="link" hidden>Provayı sıfırla</button><p id="tip"></p>
             </div>
           </details>
           <hr />
@@ -502,6 +502,7 @@
       </div>
       <div hidden id="message" role="alert"></div>
     </main>
+    <script src="/connection.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       let state,
@@ -513,8 +514,15 @@
       const teamLabel = { red: "Kırmızı", blue: "Mavi" };
       $("room").value = localStorage.lastRoom || "";
       const demoCode = new URLSearchParams(location.search).get("prova");
+      if(cloud){
+        $("pin").placeholder="Yönetici kodunu gir"
+        if(!demoCode){
+          const go=document.createElement("a");go.href="/?prova=5555";go.textContent="5 botla prova yap";$("setup").querySelector("section").prepend(go)
+        }
+      }
       if (demoCode === "5555") {
         $("room").value = demoCode;
+        $("room").readOnly=true;
         $("setup").querySelector("h1").textContent = "Prova · 5555";
         $("setup").querySelector("p").textContent =
           "5 bot hazır. Prova yönetici kodunu gir ve odayı aç.";
@@ -526,7 +534,7 @@
         return JSON.parse(localStorage.getItem("solo-" + room) || "null");
       }
       async function soloAction(join) {
-        const res = await fetch(join ? "/join" : "/buzz", {
+        const res = await gameFetch(join ? "/join" : "/buzz", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -539,6 +547,7 @@
         });
         const data = await res.json();
         if (!res.ok) return warn(data.error);
+        if(!join)source?.refresh?.();
         if (join) {
           localStorage.setItem("solo-" + room, JSON.stringify(data));
           connect(room);
@@ -579,7 +588,7 @@
           return;
         try {
           busy = true;
-          const res = await fetch("/host", {
+          const res = await gameFetch("/host", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -594,7 +603,7 @@
           });
           const data = await res.json();
           if (!res.ok) throw Error(data.error);
-          if (data.room) connect(data.room);
+          if (data.room) {saveInvite(data.room,data.invite);connect(data.room)} else source?.refresh?.();
           if (["start", "pause", "clear"].includes(action)) $("value").focus();
           if (["answer", "wrong", "undo", "next", "reset"].includes(action)) {
             $("value").value = "";
@@ -611,10 +620,10 @@
         room = localStorage.lastRoom = code;
         $("setup").hidden = true;
         $("links").hidden = false;
-        $("tv").href = "/tv?room=" + room;
+        $("tv").href = "/tv?room=" + room + inviteQuery();
         $("code").textContent = "Oda " + room;
         source?.close();
-        source = new EventSource(
+        source = new RoomUpdates(
           "/events?room=" +
             room +
             (soloPlayer() ? "&token=" + soloPlayer().token : "")
@@ -681,15 +690,17 @@
                   ? "Yeni tur ile başla. Botlar 5–7,5 saniye sonra basar."
                   : ""));
         }
+        $("restart").hidden=!(cloud&&s.practice)
+        $("restart").onclick=()=>{if(confirm("Puanlar ve oyuncu kaydı silinsin mi?"))act("restart")}
         $("count").textContent =
           s.players.length + " / " + s.capacity + " oyuncu";
         if ($("url").textContent !== s.joinUrl) {
           $("url").textContent = s.joinUrl;
-          $("qr").src = "/qr?room=" + room + "&network=" + encodeURIComponent(new URL(s.joinUrl).hostname);
+          $("qr").src = qrPath() + room + "&network=" + encodeURIComponent(new URL(s.joinUrl).hostname);
         }
         $("tip").textContent = s.joinUrl.includes("127.0.0.1")
           ? "Wi-Fi bağlantısı bekleniyor. Bağlanınca QR kod güncellenecek."
-          : "Telefonlar laptopla aynı Wi-Fi ağında olmalı.";
+          : cloud ? "QR kodunu telefonunla okut. Mobil veri de kullanabilirsin." : "Telefonlar laptopla aynı Wi-Fi ağında olmalı.";
         if (s.practice && room==="5555" && new URLSearchParams(location.search).has("https")) {
           $("tv").href="/tv?room=5555&https=1";
           if (!$("qr").src.includes(":31982/")) $("qr").src="http://127.0.0.1:31982/";

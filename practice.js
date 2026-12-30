@@ -78,34 +78,39 @@ function schedule(g, commit) {
   clearTimeout(pending.get(g.room));
   pending.delete(g.room);
   if (g.players.length !== 6) return;
+  const turn = plan(g);
+  if (!turn) return;
+  pending.set(
+    g.room,
+    setTimeout(() => commit(move(g, turn.bot)), turn.delay)
+  );
+}
+function plan(g) {
+  if (g.players.length !== 6) return null;
   const race = g.phase === "buzz";
   const bot = race
     ? g.players.filter((p) => p.bot)[randomInt(5)]
     : responder(g);
   if (!bot) return;
-  const timer = setTimeout(
-    () => {
-      const next = structuredClone(g);
-      if (race)
-        game.buzz(next, { token: bot.token, seq: g.seq, round: g.round });
-      else {
-        const options = bank[g.index].answers.filter((a, i) => !g.opened[i]);
-        const miss = randomInt(100) < (g.phase === "duel" ? 18 : 42);
-        const value = options[randomInt(options.length)][0];
-        game.control(
-          next,
-          miss ? { action: "wrong" } : { action: "answer", value },
-          bank
-        );
-        next.undo = null;
-        next.botNote =
-          bot.name + (miss ? " yanlış cevap verdi." : " → " + value);
-      }
-      next.seq++;
-      commit(next);
-    },
-    race ? randomInt(5000, 7501) : randomInt(2800, 4001)
-  );
-  pending.set(g.room, timer);
+  return { bot, delay: race ? randomInt(5000, 7501) : randomInt(2800, 4001) };
 }
-module.exports = { bank, create, responder, schedule };
+function move(g, bot) {
+  const race = g.phase === "buzz";
+  const next = structuredClone(g);
+  if (race) game.buzz(next, { token: bot.token, seq: g.seq, round: g.round });
+  else {
+    const options = bank[g.index].answers.filter((a, i) => !g.opened[i]);
+    const miss = randomInt(100) < (g.phase === "duel" ? 18 : 42);
+    const value = options[randomInt(options.length)][0];
+    game.control(
+      next,
+      miss ? { action: "wrong" } : { action: "answer", value },
+      bank
+    );
+    next.undo = null;
+    next.botNote = bot.name + (miss ? " yanlış cevap verdi." : " → " + value);
+  }
+  next.seq++;
+  return next;
+}
+module.exports = { bank, create, responder, schedule, plan, move };
