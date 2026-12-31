@@ -55,16 +55,43 @@ small{font:800 max(12px,calc(1.04 * var(--u))) var(--sans);text-transform:upperc
  .bar{font-size:15px}
 }
 </style>
+<link rel="stylesheet" href="/tombala.css">
 </head><body>
-<main>
+<main class="compact">
 <header>
 <a class="fest-tool" href="/" aria-label="Oyunlara dön" title="Oyunlara dön"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></a>
 <div><small>HALPARN’S GAME TAVERN</small><h1>Tombala</h1></div>
 <nav>
-<button class="fest-tool" id="reset" aria-label="Yeni çekiliş" title="Yeni çekiliş"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<button class="fest-tool" id="reset" hidden aria-label="Yeni çekiliş" title="Yeni çekiliş"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
 <button class="fest-tool" id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4"/></svg></button>
 </nav></header>
-<div class="play">
+<form class="box" id="setup" hidden>
+  <small>TELEFONLA KATILIM · 1–10 KİŞİ</small>
+  <label>Yönetici kodu<input id="pin" type="password" inputmode="numeric" autocomplete="off" required></label>
+  <label id="roomLabel" hidden>Oda kodu<input id="code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}"></label>
+  <button class="fest-action" id="create">Oda oluştur</button>
+  <button type="button" class="link" id="resume">Mevcut odayı aç</button>
+  <a href="/tombala?solo=1" class="link">Kâğıt kartlarla oyna</a>
+</form>
+<form class="box" id="join" hidden>
+  <small id="roomTitle"></small>
+  <label>Takma adın<input id="name" maxlength="18" autocomplete="nickname" placeholder="Sana ne diyelim?" required></label>
+  <button class="fest-action">Kartımı al</button>
+</form>
+<section id="waiting" hidden class="box">Odaya bağlanılıyor…</section>
+<section class="box" id="lobby" hidden>
+  <div><small id="number"></small><img id="qr" alt="Tombala katılım kodu"><a id="direct">Katılmak için QR kodunu okut</a></div>
+  <div><h2>Kartlar dağıtılıyor</h2><div id="roster"></div>
+  <p id="count"></p><button class="fest-action" id="start">İlk taşı çek</button>
+  <p class="note">İlk taş çekildiğinde katılım kapanır.</p></div>
+</section>
+<section id="phone" hidden>
+  <div class="identity"><strong id="nickname"></strong><span id="progress"></span></div>
+  <div class="ticket" id="ticket"></div>
+  <p id="hint"></p>
+  <div id="trail"></div>
+</section>
+<div class="play" hidden>
 <section class="draw">
 <small>SON ÇEKİLEN TAŞ</small>
 <div id="ball"><div id="last" role="status" aria-live="polite">✦</div></div>
@@ -73,8 +100,15 @@ small{font:800 max(12px,calc(1.04 * var(--u))) var(--sans);text-transform:upperc
 </section>
 <section class="board"><div class="bar"><span><b id="drawn">0</b> / 90 taş çekildi</span><button id="cheer" title="Çinkoyu kutla" hidden>Çinko!</button><span id="left"></span></div><div id="grid"></div></section>
 </div>
+<section id="awards" hidden></section>
+<p id="error" role="alert" hidden></p>
 </main><div id="toast" role="status" hidden></div>
+<script src="/tombala.js"></script>
 <script>
+if(new URLSearchParams(location.search).get("solo")==="1" && !new URLSearchParams(location.search).has("room")){
+document.querySelector('main').className=''
+document.querySelector('.play').hidden=false
+document.getElementById('reset').hidden=false
 const $=id=>document.getElementById(id)
 const key='tavern:tombala:v1'
 let picks=[]
@@ -137,4 +171,5 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(!e.repeat)draw()}
 })
 render()
+}
 </script></body></html>

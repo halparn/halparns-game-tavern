@@ -4,32 +4,9 @@ const game = require("../game"),
   bots = require("../practice"),
   actions = require("../lib/actions");
 const { check } = game;
-const {
-  TAVERN_SECRET,
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY,
-  TAVERN_PIN,
-  PRACTICE_INVITE,
-} = process.env;
+const db = require("../lib/room-db");
+const { TAVERN_PIN, PRACTICE_INVITE } = process.env;
 const demo = "5555";
-async function db(code, expected, payload) {
-  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/tavern_room", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: SUPABASE_PUBLISHABLE_KEY,
-    },
-    body: JSON.stringify({
-      secret: TAVERN_SECRET,
-      room_code: code,
-      expected,
-      payload,
-    }),
-    signal: AbortSignal.timeout(5500),
-  });
-  if (!r.ok) throw Error("Veritabanı yanıt vermedi.");
-  return r.json();
-}
 function fresh(room) {
   const g = room === demo ? bots.create(room) : game.create(room, 6);
   g.invite = room === demo ? PRACTICE_INVITE : randomBytes(16).toString("hex");

@@ -89,6 +89,15 @@ function commit(g) {
   rooms[g.room] = g;
   publish(g.room);
 }
+const tombala = require("./lib/tombala");
+const tombalaRooms = new Map();
+function localTombalaDb(key,expected,payload){
+  const current=tombalaRooms.get(key);
+  if(!payload) return structuredClone(current||{});
+  if((current?.rev??-1)!==expected) return {ok:false};
+  tombalaRooms.set(key,{rev:expected+1,game:structuredClone(payload)});
+  return {ok:true};
+}
 const pages = { "/": "lobby", "/sunucu":"host", "/tombala":"tombala", "/tv": "tv", "/join": "join" };
 const server = http.createServer(async (req, res) => {
   try {
@@ -98,7 +107,7 @@ const server = http.createServer(async (req, res) => {
       req.socket.remoteAddress === "127.0.0.1" &&
       ["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host);
     if (req.method === "GET") {
-      if (["/winter.png","/games.png","/winter.css","/winter.js","/host.css","/connection.js"].includes(path)) {
+      if (["/tombala.js","/tombala.css","/winter.png","/games.png","/winter.css","/winter.js","/host.css","/connection.js"].includes(path)) {
         const mime={png:"image/png",js:"application/javascript",css:"text/css"}[path.split(".").pop()]
         res.writeHead(200,{"Content-Type":mime,"Cache-Control":"no-cache"})
         return res.end(fs.readFileSync("public"+path))
@@ -166,6 +175,11 @@ const server = http.createServer(async (req, res) => {
       check(data.length < 4096);
     }
     const b = JSON.parse(data);
+    if(path==="/api/tombala"){
+      return send(res,await tombala.handle(b,{
+        db:localTombalaDb,pin:admin?pin:null,origin:"http://"+ip+":"+port
+      }));
+    }
     if (path === "/host") {
       check(
         admin && b.pin === pin,
