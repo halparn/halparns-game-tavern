@@ -89,7 +89,7 @@ function commit(g) {
   rooms[g.room] = g;
   publish(g.room);
 }
-const pages = { "/": "host", "/tv": "tv", "/join": "join" };
+const pages = { "/": "lobby", "/sunucu":"host", "/tombala":"tombala", "/tv": "tv", "/join": "join" };
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost"),
@@ -98,7 +98,17 @@ const server = http.createServer(async (req, res) => {
       req.socket.remoteAddress === "127.0.0.1" &&
       ["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host);
     if (req.method === "GET") {
-      if(path==="/connection.js")return send(res,fs.readFileSync("public/connection.js","utf8"),"application/javascript");
+      if (["/winter.png","/games.png","/winter.css","/winter.js","/host.css","/connection.js"].includes(path)) {
+        const mime={png:"image/png",js:"application/javascript",css:"text/css"}[path.split(".").pop()]
+        res.writeHead(200,{"Content-Type":mime,"Cache-Control":"no-cache"})
+        return res.end(fs.readFileSync("public"+path))
+      }
+      if(path==="/" && url.searchParams.has("prova")){
+        res.writeHead(302,{Location:"/sunucu?prova=5555"});return res.end()
+      }
+      if(path==="/sunucu" && practice && !url.searchParams.has("prova")){
+        res.writeHead(302,{Location:"/sunucu?prova=5555"});return res.end()
+      }
       if (Object.hasOwn(pages, path)) {
         const code = url.searchParams.get("room");
         if (path === "/join" && rooms[code] && /^\d{4}$/.test(code) &&
@@ -107,7 +117,7 @@ const server = http.createServer(async (req, res) => {
           console.log("Oda " + code + " · Katılım sayfası istendi · " + lastArrival.get(code));
           publish(code);
         }
-        if (path === "/" && !admin)
+        if (path === "/sunucu" && !admin)
           return send(
             res,
             "Telefonla katılım için TV’deki QR kodunu okutun.",

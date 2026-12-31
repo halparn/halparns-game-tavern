@@ -3,7 +3,10 @@
   "outputDirectory": "public",
   "regions": ["fra1"],
   "rewrites": [
-    {"source": "/", "destination": "/host.html"},
+    {"source": "/", "has": [{"type":"query","key":"prova"}], "destination": "/host.html"},
+    {"source": "/", "destination": "/lobby.html"},
+    {"source": "/sunucu", "destination": "/host.html"},
+    {"source": "/tombala", "destination": "/tombala.html"},
     {"source": "/tv", "destination": "/tv.html"},
     {"source": "/join", "destination": "/join.html"}
   ],

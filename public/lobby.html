@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halparn’s Game Tavern · Yılbaşı Özel</title>
+<link rel="stylesheet" href="/winter.css">
+<link rel="preload" as="image" href="/games.png">
+<script src="/winter.js" defer></script>
+<style>
+body{min-height:100svh;display:grid;place-items:center;text-align:center;padding:4vh 0;--u:min(1vw,1.72vh)}
+main{width:min(92vw,calc(var(--u)*68));display:grid;justify-items:center}
+.brand{margin:0;line-height:1;color:#fff1d2;font:700 calc(6.7*var(--u))/.99 var(--display);letter-spacing:-.062em;text-shadow:0 .035em 0 #96703a,0 .09em .22em #0009}
+.owner{display:flex;align-items:center;justify-content:center;gap:1em;font:800 calc(1.42*var(--u)) var(--sans);color:#f9d28a;letter-spacing:.29em;padding-left:.29em;margin-bottom:.5em}
+.owner:before,.owner:after{content:"";width:4.6em;height:1px;background:linear-gradient(90deg,transparent,#f3c578)}
+.owner:after{transform:scaleX(-1)}
+.ribbon{position:relative;display:inline-block;isolation:isolate;margin-top:calc(1.55*var(--u));padding:.5em 2.2em .52em;background:linear-gradient(90deg,#741226,#b6273e 48%,#801129);color:#fff1cf;font:800 calc(1.04*var(--u)) var(--sans);letter-spacing:.19em;border-block:1px solid #f6bb61;box-shadow:0 5px 12px #001b15b0}
+.ribbon:before,.ribbon:after{content:"";position:absolute;z-index:-1;top:18%;left:-1.8em;width:2em;height:110%;background:linear-gradient(#951732,#691325);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+.ribbon:after{left:auto;right:-1.8em;transform:rotateY(180deg)}
+.choices{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:calc(2.45*var(--u));margin-top:calc(3.35*var(--u))}
+.game-box{--highlight:#a62e3b;--body:#641528;--base:#3c0918;position:relative;border:2px solid #deb879;isolation:isolate;border-radius:calc(2*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(2.15*var(--u)) 0 calc(2.55*var(--u));background:radial-gradient(ellipse at 50% 33%,var(--highlight),var(--body) 59%,var(--base));color:var(--cream);text-decoration:none;box-shadow:0 1px #fff4c9 inset,0 0 0 3px #35180cb0,0 15px 32px #0008;transition:transform .28s,box-shadow .28s;animation:arrive .7s ease-out backwards}
+.game-box:nth-child(2){--highlight:#276c56;--body:#0f4236;--base:#04261f;animation-delay:.08s}
+.game-box:before{content:"";position:absolute;inset:6px;border:1px solid #ffda9370;border-radius:calc(2*var(--u) - 6px);pointer-events:none}
+.game-box:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(#fff4 0.6px,transparent .9px) 0 0/4px 4px;opacity:.19;z-index:-1}
+.art{height:calc(15.8*var(--u));aspect-ratio:1;position:relative;filter:drop-shadow(0 10px 9px #17030070);transition:transform .45s cubic-bezier(.15,.75,.33,1.5)}
+.art:before{content:"";position:absolute;inset:0;background:url(/games.png) left center/200% auto no-repeat;clip-path:inset(0 7% 0 0);transform:translateX(5%)}
+.game-box:nth-child(2) .art:before{background-position:right center;clip-path:inset(0 0 0 0);transform:translateX(-1%)}
+.game-box h2{margin:.22em 0 .67em;letter-spacing:-.038em;font:700 calc(2.62*var(--u))/1.08 var(--display);text-shadow:0 3px 4px #250b0766}
+.game-box .fest-action{font-size:calc(1.46*var(--u));min-width:46%;padding:.56em 1.5em}
+.fest-action svg{width:.8em;fill:currentColor}
+.sparks{position:absolute;top:17%;left:15%;color:#ffdc8e;font-size:calc(1.5*var(--u));text-shadow:0 0 12px #ffc653aa;animation:twinkle 3s ease-in-out infinite alternate}
+.sparks:nth-of-type(2){left:80%;top:37%;animation-delay:-2s;font-size:calc(1.16*var(--u))}
+.sparks:nth-of-type(3){left:19%;top:46%;font-size:calc(.85*var(--u));animation-delay:-1s}
+@media(hover:hover){.game-box:hover{transform:translateY(-6px);box-shadow:0 0 0 3px #d9b37785,0 12px 44px #f4ba451c,0 17px 30px #0009}.game-box:hover .art{transform:scale(1.07) rotate(-3deg)}}
+.game-box:active{transform:scale(.982)}
+#full{position:fixed;right:22px;top:20px}
+@keyframes arrive{from{transform:translateY(16px);opacity:0}}
+@keyframes twinkle{from{transform:scale(.68);opacity:.45}to{transform:scale(1.12);opacity:1}}
+@media(max-aspect-ratio:1/1),(max-width:660px) and (orientation:portrait){
+body{--u:1.6vw;padding:56px 0 24px}
+main{width:min(86vw,465px)}
+.brand{font-size:min(12vw,68px)}.owner{font-size:14px}.ribbon{font-size:11px}
+.choices{grid-template-columns:1fr;gap:20px;margin-top:32px}
+.game-box{border-radius:22px;display:grid;grid-template-columns:35% 1fr;grid-template-rows:auto auto;gap:8px 5px;padding:22px 17px;justify-items:center}
+.game-box:before{border-radius:16px}
+.art{grid-row:1/3;width:100%;height:auto}
+.game-box h2{font-size:clamp(20px,5.5vw,29px);margin:0;align-self:end}
+.game-box .fest-action{font-size:16px;align-self:start}.sparks{display:none}
+#full{top:12px;right:12px;width:38px;height:38px}
+}
+@media(max-height:500px) and (orientation:landscape){body{--u:1.67vh}.ribbon{font-size:10px}.game-box .fest-action{font-size:13px}.owner{font-size:11px}#full{width:36px;height:36px}}
+</style></head>
+<body>
+<main>
+<div class="owner">HALPARN’S</div>
+<h1 class="brand">Game Tavern</h1>
+<div class="ribbon">YILBAŞI ÖZEL</div>
+<div class="choices">
+<a href="/sunucu" class="game-box">
+<span class="sparks" aria-hidden="true">✦</span><span class="sparks" aria-hidden="true">✦</span><span class="sparks" aria-hidden="true">✦</span>
+<span class="art"></span><h2>Yüz Kişiye Sorduk</h2>
+<span class="fest-action"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 2Q1 0 3 1L11 6Q12.5 7 11 8L3 13Q1 14 1 12Z"/></svg>Oyna</span>
+</a>
+<a href="/tombala" class="game-box">
+<span class="sparks" aria-hidden="true">✦</span><span class="sparks" aria-hidden="true">✦</span><span class="sparks" aria-hidden="true">✦</span>
+<span class="art"></span><h2>Tombala</h2>
+<span class="fest-action"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 2Q1 0 3 1L11 6Q12.5 7 11 8L3 13Q1 14 1 12Z"/></svg>Oyna</span>
+</a>
+</div>
+</main>
+<button class="fest-tool" id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4"/></svg></button>
+<script>
+const full=document.querySelector('#full')
+if(!document.fullscreenEnabled)full.hidden=true
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+</script></body></html>

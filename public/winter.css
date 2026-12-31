@@ -1,0 +1,35 @@
+:root{
+  --cream:#fff4dc;--gold:#f5c451;--pine:#0b251c;
+  --display:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:"Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:dark;
+  background:var(--pine) url(/winter.png) center / 100% 100% no-repeat fixed;
+  min-height:100%;
+}
+body{margin:0;color:var(--cream);font:600 16px var(--sans);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,a,input,summary{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff1ac;outline-offset:5px}
+#winter-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#winter-sky i{position:absolute;top:-10px;background:#fffae7;border-radius:100%;box-shadow:0 0 7px #fffbc5;animation:drift var(--speed) linear infinite;opacity:var(--alpha)}
+@keyframes drift{0%{transform:translate(0,-1vh)}40%{transform:translate(4vw,42vh)}75%{transform:translate(-1vw,78vh)}100%{transform:translate(2vw,105vh)}}
+.win-spark{position:fixed;z-index:999;pointer-events:none;width:6px;height:10px;border-radius:2px;box-shadow:0 0 6px #ffce7050}
+.fest-action{display:inline-flex;align-items:center;justify-content:center;gap:.7em;background:linear-gradient(#fff0b7,#f7c460 72%,#ebb34f);color:#3f210c;box-shadow:inset 0 1px #fffbe2,0 4px #a4601c,0 8px 18px #1809005c;border:1px solid #fff1ad;border-radius:100px;padding:.68em 1.85em;text-decoration:none;font:800 18px var(--sans);transition:filter .2s,transform .15s,box-shadow .15s}
+.fest-action:hover{filter:brightness(1.09)}
+.fest-action:active,.game-box:active .fest-action{transform:translateY(3px);box-shadow:0 1px #935418}
+.fest-action:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
+.fest-tool{background:linear-gradient(#14382edb,#051e18e0);border:1px solid #dcb56b80;border-radius:50%;color:#ffdea0;width:46px;height:46px;display:inline-grid;place-items:center;cursor:pointer;text-decoration:none;box-shadow:0 3px 10px #001a1566;transition:background .2s}
+.fest-tool:hover{background:#235445}
+.fest-tool svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+@media(max-aspect-ratio:1/1){
+  :root{background-size:cover;background-position:center}
+  #winter-sky:before,#winter-sky:after{position:absolute;inset:0;content:"";background:url(/winter.png) left top/auto 100% no-repeat;mask-image:linear-gradient(to right,black,transparent 38%);opacity:.7}
+  #winter-sky:after{background-position:right top;mask-image:linear-gradient(to left,black,transparent 38%)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+ #winter-sky i{display:none}
+}

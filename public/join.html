@@ -6,8 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b0a28" />
+    <meta name="theme-color" content="#0b251c" />
     <title>Yarışmacı • Halparn’s Game Tavern</title>
+    <link rel="stylesheet" href="/winter.css" />
+    <script defer src="/winter.js"></script>
     <style>
       * {
         box-sizing: border-box;
@@ -17,53 +19,28 @@
       }
       :root {
         color-scheme: dark;
-        --cream: #fff6df;
-        --gold: #ffdb88;
-        --dim: #c5c5e7;
-        --line: #ffffff27;
-        --red: #ff5b6f;
-        --blue: #65baff;
+        --dim: #c7d5ca;
+        --line: #e0c18766;
+        --red: #ffa9ae;
+        --blue: #a3dcff;
       }
       body {
         margin: 0;
-        background: #090921;
+        background: transparent;
         color: var(--cream);
-        font: 500 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
-          sans-serif;
+        font: 500 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        font-variant-numeric: tabular-nums;
       }
-      body:before,
-      body:after {
-        content: "";
+      main { position: relative; }
+      .shade {
         position: fixed;
         inset: 0;
-        z-index: -1;
         pointer-events: none;
+        background: #03180f;
+        opacity: .10;
+        transition: opacity .5s;
       }
-      body:before {
-        background: radial-gradient(
-            ellipse at 50% 78%,
-            #39378669,
-            transparent 61%
-          ),
-          linear-gradient(
-            114deg,
-            transparent 15%,
-            #8485ff11 15.1%,
-            transparent 29%
-          ),
-          linear-gradient(
-            -114deg,
-            transparent 15%,
-            #8485ff11 15.1%,
-            transparent 29%
-          ),
-          radial-gradient(ellipse at 50% 0%, #322773, #10103b 47%, #07071c);
-      }
-      body:after {
-        background: radial-gradient(#fff3de19 1px, transparent 1.4px) 50% 0/16px
-          16px;
-        mask-image: linear-gradient(black, transparent 70%);
-      }
+      body:has(#game:not([hidden])) .shade { opacity: .45; }
       button,
       input {
         font: inherit;
@@ -95,44 +72,38 @@
       }
       .logo {
         text-align: center;
-        line-height: 0.96;
-        font-size: clamp(32px, 10.5vw, 48px);
-        letter-spacing: -0.055em;
-        font-weight: 1000;
-        text-shadow: 0 3px #c27731, 0 6px #692f38, 0 8px 30px #10102a;
-        transform: rotate(-4deg);
-        margin-bottom: 44px;
+        font: bold clamp(36px,10.8vw,54px)/1.04 var(--display, Georgia, serif);
+        letter-spacing: -.046em;
+        margin-bottom: clamp(20px,4vh,42px);
+        text-shadow: 0 3px 14px #00170e;
+        color: var(--cream);
       }
-      .logo b {
-        display: block;
-        color: var(--gold);
-        font-size: 1.22em;
-      }
+      .logo em { color: #f9d48d; }
       .stars {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
-        color: var(--gold);
-        font-size: 20px;
-        letter-spacing: 1px;
-        margin-bottom: 8px;
+        color: #f9d48d;
+        font: 800 clamp(11px,3vw,13px)/1.3 "Avenir Next",Arial,sans-serif;
+        letter-spacing: .17em;
+        margin-bottom: 13px;
       }
       .stars:before,
       .stars:after {
         content: "";
         height: 2px;
-        width: 58px;
+        width: 12%;
         background: linear-gradient(90deg, transparent, var(--gold));
       }
       .stars:after {
         transform: rotate(180deg);
       }
       form {
-        border: 1px solid #fff4cb40;
-        background: linear-gradient(150deg, #2b2760, #161442);
+        border: 1px solid #d2ab6b9c;
+        background: linear-gradient(155deg, #164534f7, #082b20f7);
         border-radius: 26px;
-        box-shadow: 0 14px 48px #0004, inset 0 1px #fff2;
+        box-shadow: 0 16px 46px #00100aa6, inset 0 1px #fff2, inset 0 0 0 5px #08271b, inset 0 0 0 6px #e1be7d33;
         padding: 24px;
       }
       label {
@@ -146,7 +117,7 @@
         padding: 15px 16px;
         display: block;
         width: 100%;
-        background: #090a27aa;
+        background: #061f17;
         border: 1px solid var(--line);
         font-size: 18px;
         margin-bottom: 20px;
@@ -156,15 +127,22 @@
         outline-offset: 0;
       }
       input::placeholder {
-        color: #b1b1d2;
+        color: #aebdb4;
       }
+      #room {
+        font-variant-numeric: tabular-nums;
+        font-weight: 850;
+        color: #ffda8b;
+        letter-spacing: .15em;
+      }
+      #room::placeholder { font-weight: 500; letter-spacing: 0; }
       #submit {
-        background: linear-gradient(#ffe6a9, #ffbc53);
+        background: linear-gradient(#ffdfa1, #f5c451);
         width: 100%;
         padding: 15px;
         border-radius: 14px;
         box-shadow: 0 4px #a35c22, 0 9px 22px #0503225c;
-        color: #301743;
+        color: #34210c;
         font-size: 18px;
         font-weight: 850;
       }
@@ -232,7 +210,7 @@
         height: 44px;
         border-radius: 50%;
         background: var(--color);
-        color: #100c2d;
+        color: #10241f;
         font-size: 21px;
         font-weight: 900;
         box-shadow: 0 0 0 3px #ffffff20;
@@ -250,7 +228,7 @@
       #mates:empty, .expanded #mates { display: none; }
       .icon {
         border: 1px solid var(--line);
-        background: #171643;
+        background: #113529;
         border-radius: 14px;
         height: 46px;
         width: 46px;
@@ -274,7 +252,7 @@
       }
       .team {
         flex: 1;
-        background: linear-gradient(120deg, #9e1f46, #571737);
+        background: linear-gradient(120deg, #b32c44, #74112a);
         border-radius: 16px;
         justify-content: space-between;
         padding: 10px 25px 10px 15px;
@@ -283,16 +261,17 @@
       }
       .team.blue {
         flex-direction: row-reverse;
-        background: linear-gradient(-120deg, #154797, #152763);
+        background: linear-gradient(-120deg, #226f91, #103551);
         padding: 10px 15px 10px 25px;
         border-color: #68adff77;
       }
       .team.active {
         border-color: var(--gold);
-        box-shadow: 0 0 15px #ffcd6a36;
+        box-shadow: 0 0 0 1px #f9d883, 0 0 16px #ffcd6a55;
       }
       .team strong {
         font-size: clamp(19px, 6.3vw, 32px);
+        color: #ffdf95;
         font-variant-numeric: tabular-nums;
       }
       .team small {
@@ -323,7 +302,7 @@
         place-items: center;
         width: 46px;
         aspect-ratio: 1;
-        background: #171036;
+        background: #0b251c;
         border-radius: 100%;
         border: 2px solid #c49d66;
         color: var(--gold);
@@ -371,11 +350,11 @@
         padding: 6px 16px;
         border-radius: 14px;
         border: 1px solid var(--red);
-        background: #8b173d;
+        background: #80192c;
       }
       #status.blue {
         border-color: var(--blue);
-        background: #154896;
+        background: #154767;
       }
       #clock { display:none; }
       .expanded #clock:not(:empty) {
@@ -388,20 +367,20 @@
       }
       .expanded #clock.last:not(:empty) { color: #ff887c; }
       #buzz {
-        --top: #a6a6c0;
-        --middle: #70728c;
-        --bottom: #434561;
-        --edge: #292942;
-        --shine: #aaaac429;
+        --top: #b2b9b5;
+        --middle: #697474;
+        --bottom: #404f4e;
+        --edge: #1b2625;
+        --shine: #a8b9a429;
         position: relative;
         isolation: isolate;
         width: min(73vw, 36vh, 355px);
         width: min(73vw, 36dvh, 355px);
         aspect-ratio: 1;
         border-radius: 50%;
-        background: conic-gradient(from 4deg, #908fa6, #f8f6ee 12%, #68637f 24%, #18162e 36%, #cac9df 52%, #3b384f 68%, #67667b 76%, #fff8ea 90%, #908fa6);
-        box-shadow: inset 0 2px 2px #fff9, 0 5px #28233c, 0 9px #0a081a, 0 11px #494666, 0 20px 30px #03001499,
-          0 0 50px var(--shine);
+        background: conic-gradient(from 8deg, #bf914d, #fff0bf 10%, #ae7232 24%, #714219 37%, #eed191 52%, #834c1e 68%, #bd8a49 76%, #ffe9a7 90%, #bf914d);
+        box-shadow: inset 0 2px 2px #fff8, 0 4px #765022, 0 9px #291e12, 0 10px #856330,
+          0 18px 26px #03170ec9, 0 0 45px var(--shine);
         padding: 0;
         touch-action: none;
       }
@@ -411,7 +390,7 @@
         position: absolute;
         border-radius: 50%;
         inset: 2%;
-        background: linear-gradient(#292841, #0a091f);
+        background: linear-gradient(#243a2e, #061912);
         z-index: -2;
       }
       #buzz:after {
@@ -448,21 +427,29 @@
         border-radius: 100%;
       }
       #buzz.live {
-        --top: #ff6556;
-        --middle: #fb1d31;
-        --bottom: #bf0920;
-        --edge: #76071a;
-        --shine: #ff213e80;
+        --top: #ff6969;
+        --middle: #df2241;
+        --bottom: #af0d2b;
+        --edge: #700718;
+        --shine: #e73d4f80;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #buzz.live:after { animation: live-ring 1.35s ease-in-out infinite alternate; }
+        #buzz.won:after { animation: live-ring .4s ease-in-out 3 alternate; }
+        @keyframes live-ring {
+          from { opacity: .55; }
+          to { opacity: 1; filter: brightness(1.5); }
+        }
       }
       #buzz.live #cap, #buzz.won #cap {
         font-size: clamp(28px, min(12vw, 8vh), 72px);
       }
       #buzz.won {
-        --top: #7cffa4;
-        --middle: #00b87e;
-        --bottom: #047054;
-        --edge: #064732;
-        --shine: #1efdb357;
+        --top: #7bdda6;
+        --middle: #189164;
+        --bottom: #086448;
+        --edge: #053528;
+        --shine: #53edb45c;
       }
       #buzz:active #cap,
       #buzz.sent #cap {
@@ -476,7 +463,7 @@
         margin-top: 3px;
       }
       footer {
-        color: #b9b9e1;
+        color: #bed0c4;
         font-size: 11px;
       }
       #connection:before {
@@ -611,17 +598,19 @@
           padding: 0;
         }
         .logo {
+          margin: 0;
           font-size: 34px;
         }
       }
     </style>
   </head>
   <body>
+    <div class="shade" aria-hidden="true"></div>
     <main>
       <section id="entry">
         <div class="logo">
-          <div class="stars" aria-hidden="true">✦ ★ ✦</div>
-          HALPARN’S<b style="font-size: .96em">GAME TAVERN</b>
+          <div class="stars">✦ &nbsp; HALPARN’S &nbsp; ✦</div>
+          Game Tavern
         </div>
         <form id="join">
           <label for="room">Oda kodu</label>
@@ -643,7 +632,7 @@
             autocapitalize="words"
             autocomplete="nickname"
           />
-          <button id="submit">Oyuna katıl →</button>
+          <button id="submit">Oyuna katıl</button>
           <p role="alert" id="error"></p>
         </form>
       </section>
@@ -783,7 +772,7 @@
             $("room").disabled =
             $("name").disabled =
               false;
-          $("submit").textContent = "Oyuna katıl →";
+          $("submit").textContent = "Oyuna katıl";
         }
       }
 
@@ -810,6 +799,7 @@
           }
           if (next.seq !== state?.seq || next.phase !== state?.phase)
             warning = "";
+          const scored = state && next.round === state.round && next.scores[me.team] > state.scores[me.team];
           state = next;
           online = true;
           $("entry").hidden = true;
@@ -826,6 +816,11 @@
             : "";
           $("code").textContent = "ODA " + room;
           render();
+          if (scored && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const target = expanded ? $("status") : $(me.team).querySelector("strong");
+            const r=target.getBoundingClientRect();
+            window.burst?.(r.left+r.width/2, r.top+r.height/2);
+          }
         };
         events.onerror = () => {
           if (events !== stream) return;
@@ -924,7 +919,7 @@
             ? "İlk basan söz alır"
             : s.timer != null
             ? s.timer + " saniye"
-            : "Altı Cevap");
+            : "Yüz Kişiye Sorduk");
       }
 
       function setExpanded(value) {

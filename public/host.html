@@ -364,11 +364,11 @@
         }
       }
     </style>
-  </head>
+  <link rel="stylesheet" href="/winter.css"><link rel="stylesheet" href="/host.css"><script defer src="/winter.js"></script></head>
   <body>
     <main>
       <header>
-        <strong>HALPARN’S GAME TAVERN</strong><small id="status">SUNUCU PANELİ</small>
+        <a class="home" href="/" title="Oyunlara dön"><span aria-hidden="true">‹</span> Halparn’s Game Tavern</a><small id="status">SUNUCU PANELİ</small>
         <nav id="links" hidden>
           <a id="tv" class="gold" target="_blank">TV ekranı ↗</a
           ><button id="leave" class="link">Oda değiştir</button>
@@ -376,10 +376,9 @@
       </header>
       <form id="setup" class="stack">
         <section class="stack">
-          <h1>Oyun oluştur</h1>
+          <div class="emblem"></div><h1>Yüz Kişiye Sorduk</h1>
           <p>
-            Oyuncular TV’deki QR kodla katılacak. Sen de oynayacaksan kendini
-            sayıya dahil et.
+            Oyuncu sayısına kendini de dahil et.
           </p>
           <label
             >Yönetici kodu<input
@@ -407,7 +406,7 @@
               inputmode="numeric"
               maxlength="4"
           /></label>
-          <button type="button" id="resume">Odayı aç</button>
+          <button type="button" id="resume">Odayı aç</button><a class="sample" href="/tv?ornek=1">Örnek panoyu dene</a>
         </section>
       </form>
       <div id="desk" hidden>
@@ -480,7 +479,7 @@
             </p>
           </details>
         </div>
-        <aside class="stack">
+        <details id="party"><summary>Oyuncular ve QR</summary><aside class="stack">
           <div class="line">
             <h2 id="code"></h2>
             <small id="count"></small>
@@ -498,7 +497,7 @@
           <hr />
           <div id="names"></div>
           <button data-act="shuffle">Takımları karıştır</button>
-        </aside>
+        </aside></details>
       </div>
       <div hidden id="message" role="alert"></div>
     </main>
@@ -522,10 +521,10 @@
       }
       if (demoCode === "5555") {
         $("room").value = demoCode;
-        $("room").readOnly=true;
-        $("setup").querySelector("h1").textContent = "Prova · 5555";
+        $("room").readOnly=true;$("room").closest("label").hidden=true;$("setup").querySelector("hr").hidden=true;
+        $("setup").querySelector("h1").textContent = "Yüz Kişiye Sorduk";
         $("setup").querySelector("p").textContent =
-          "5 bot hazır. Prova yönetici kodunu gir ve odayı aç.";
+          "5 botla prova · Oda 5555";
         $("capacity").closest("label").hidden = true;
         $("setup").querySelector(".gold").hidden = true;
         $("resume").className = "gold";
@@ -644,10 +643,12 @@
         const connected = s.players.filter((x) => x.online).length;
         const offline = s.players.length - connected;
         $("desk").hidden = false;
+        document.body.dataset.phase=p;
+        if (p !== lastPhase) $("party").open = p === "lobby";
         if (lastPhase !== p || $("answer").hidden === playing) {
           if (p === "lobby" || lastPhase === "lobby" || !lastPhase) {
             $("invite").open = p === "lobby";
-            $("rules").open = p === "lobby";
+            $("rules").open = false;
           }
           $("answer").hidden = !playing;
           if (playing) $("value").focus();
@@ -673,6 +674,7 @@
         if (s.practice) {
           const me = s.players.find((x) => !x.bot);
           $("solo").hidden = full;
+          $("guide").hidden = !s.botTurn && !s.botNote && !["lobby","buzz"].includes(p);
           $("hit").hidden = p !== "buzz" || !me || me.id !== soloPlayer()?.id;
           $("guide").textContent =
             (s.botNote ? s.botNote + " · " : "") +
